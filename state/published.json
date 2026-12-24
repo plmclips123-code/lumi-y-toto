@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-24T21:47:39.658Z",
+  "updatedAt": "2026-12-24T22:35:51.693Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -15,7 +15,7 @@
         "slotLabel": "Mañana",
         "slotCron": "11:00 UTC"
       },
-      "privacyStatus": "private",
+      "privacyStatus": "public",
       "thumbnailSet": false,
       "thumbnailError": "HTTP 403: The authenticated user doesn't have permissions to upload and set custom video thumbnails. (el canal probablemente aún no está verificado por teléfono para miniaturas personalizadas)",
       "title": "Conejitos en la Pradera 🐰 | Lumi y Toto | Canciones Infantiles",
@@ -30,7 +30,9 @@
       "emailAttempts": 0,
       "attempts": 1,
       "error": null,
-      "emailError": null
+      "emailError": null,
+      "prevPrivacyStatus": "private",
+      "releasedAt": "2026-12-24T22:35:51.693Z"
     }
   },
   "pendingEmails": [],
