@@ -1,0 +1,33 @@
+{
+  "name": "lumi-y-toto",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Canal de YouTube automatizado de Lumi y Toto: catálogo de 6 meses de canciones infantiles originales, audio con IA, videos 3D en Three.js, miniaturas, subida a YouTube y aviso por Gmail.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "catalog": "node scripts/generate_catalog.mjs",
+    "episode:build": "node scripts/build_episode.mjs",
+    "episode:render": "node scripts/render_episode.mjs",
+    "episode:thumb": "node scripts/render_thumbnail.mjs",
+    "pipeline": "node scripts/pipeline.mjs",
+    "youtube:auth": "node scripts/youtube_auth.mjs",
+    "youtube:release": "node scripts/youtube_release.mjs",
+    "voices": "python scripts/audio/make_voices.py",
+    "test": "node scripts/selftest.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "nodemailer": "^7.0.11",
+    "playwright-core": "^1.66.1",
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  }
+}

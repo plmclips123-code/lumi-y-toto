@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ff8fb3" />
+    <title>Lumi y Toto · Canciones Infantiles</title>
+    <meta
+      name="description"
+      content="Lumi y Toto: canciones infantiles originales en 3D para peques de 2 a 5 años. Cada episodio trae su propia canción, baile y colores."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="page-bg" aria-hidden="true">
+      <span class="blob blob-1"></span>
+      <span class="blob blob-2"></span>
+      <span class="blob blob-3"></span>
+      <span class="blob blob-4"></span>
+    </div>
+
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-bubble b1"></span>
+            <span class="brand-bubble b2"></span>
+            <span class="brand-bubble b3"></span>
+          </div>
+          <div class="brand-text">
+            <p id="brand-eyebrow" class="eyebrow">Canción infantil original · 2:30</p>
+            <h1 id="brand-title">Lumi y Toto</h1>
+            <p id="brand-subtitle" class="subtitle">Canciones para peques de 2 a 5 años</p>
+          </div>
+        </div>
+        <div class="top-badges" aria-label="Tecnologías del proyecto">
+          <span class="badge badge-ai"><span class="dot"></span> Voz y música con IA</span>
+          <span class="badge">Three.js 3D</span>
+          <span class="badge badge-karaoke">Karaoke</span>
+        </div>
+      </header>
+
+      <main class="stage-column">
+        <section class="stage-card" aria-label="Reproductor del video musical">
+          <div class="stage-frame">
+            <div id="stage" class="stage" role="application" aria-label="Escena animada de Lumi y Toto">
+              <canvas id="scene-canvas" width="1280" height="720" aria-label="Video musical animado"></canvas>
+              <div id="stage-gloss" class="stage-gloss" aria-hidden="true"></div>
+              <div id="loading-screen" class="loading-screen">
+                <div class="loading-bubbles" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <p class="loading-title">Preparando la función…</p>
+                <p id="loading-detail" class="loading-detail">Cargando canción y personajes</p>
+              </div>
+              <div id="stage-flash" class="stage-flash" aria-hidden="true"></div>
+              <button id="big-play" class="big-play" type="button" aria-label="Reproducir video">
+                <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+                <span>Reproducir</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="controls" aria-label="Controles de reproducción">
+            <div class="controls-main">
+              <button id="btn-play" class="ctrl ctrl-primary" type="button" aria-label="Reproducir o pausar">
+                <svg id="icon-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg>
+                <span id="label-play">Reproducir</span>
+              </button>
+              <button id="btn-restart" class="ctrl ctrl-ghost" type="button" aria-label="Reiniciar desde el principio" title="Reiniciar">
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.32 4H16a1 1 0 0 1 0-2h4.2a1 1 0 0 1 1 1v4.2a1 1 0 0 1-2 0V9.9A9 9 0 1 1 12 3a1 1 0 0 1 0 2Z" fill="currentColor"/></svg>
+                <span>Reiniciar</span>
+              </button>
+            </div>
+
+            <div class="progress-row">
+              <span id="time-current" class="time" aria-hidden="true">0:00</span>
+              <div class="progress-wrap">
+                <div id="progress-track" class="progress-track" role="slider" tabindex="0" aria-label="Progreso del video" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0">
+                  <div id="progress-fill" class="progress-fill"></div>
+                  <div id="progress-chapters" class="progress-chapters" aria-hidden="true"></div>
+                  <div id="progress-thumb" class="progress-thumb"></div>
+                </div>
+              </div>
+              <span id="time-total" class="time">2:30</span>
+            </div>
+
+            <div class="controls-side">
+              <button id="btn-mute" class="ctrl ctrl-icon" type="button" aria-label="Silenciar o activar sonido" title="Silenciar">
+                <svg id="icon-volume" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4a1 1 0 0 1 1.6.8v11.6a1 1 0 0 1-1.6.8l-4.8-4.1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="M16 8.6a5 5 0 0 1 0 6.8M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <svg id="icon-muted" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" hidden><path d="M4 9.5h3.2L12 5.4a1 1 0 0 1 1.6.8v11.6a1 1 0 0 1-1.6.8l-4.8-4.1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="currentColor"/><path d="m16.2 9.2 4.6 5.6m0-5.6-4.6 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <input id="volume-range" class="volume-range" type="range" min="0" max="100" value="85" aria-label="Volumen" />
+              <a class="ctrl ctrl-ghost ctrl-link" href="https://www.youtube.com/@LumiyToto" target="_blank" rel="noopener" title="Canal de YouTube">
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.9C18.2 4.9 12 4.9 12 4.9s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.9c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.9A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z" fill="currentColor"/></svg>
+                <span>@LumiyToto</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-strip" aria-label="Información de la canción">
+          <div class="info-card now-card">
+            <div class="now-art" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="now-copy">
+              <p class="eyebrow">Ahora suena</p>
+              <p id="now-title" class="now-title">Canción infantil</p>
+              <p id="section-now" class="now-section">Intro · Saludo</p>
+            </div>
+          </div>
+          <div class="info-card chapter-card">
+            <p class="eyebrow">Capítulos</p>
+            <div id="chapter-chips" class="chapter-chips" role="list"></div>
+          </div>
+          <div class="info-card fact-card">
+            <p class="eyebrow">Ficha</p>
+            <ul class="fact-list">
+              <li><span>Edad</span><strong>2–5 años</strong></li>
+              <li><span>Ritmo</span><strong id="fact-bpm">118 BPM</strong></li>
+              <li><span>Formato</span><strong id="fact-format">1280×720 · 30 FPS</strong></li>
+              <li><span>Voz y música</span><strong id="fact-ai">IA + mezcla con ducking</strong></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Universo original de Lumi y Toto. Sin personajes, marcas ni canciones de terceros.</p>
+        <p class="footer-small">Three.js · Web Audio API · FFmpeg · voces neuronales y música con IA</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

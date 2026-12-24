@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, initial-scale=1" />
+    <title>Miniatura · Lumi y Toto</title>
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+      #thumb { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #ffd9e6; }
+      #thumb canvas { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
+      #thumb-fg { pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="thumb">
+      <canvas id="thumb-bg" width="1280" height="720"></canvas>
+      <canvas id="thumb-fg" width="1280" height="720"></canvas>
+    </div>
+    <script type="module" src="/src/thumbnail.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "startDate": "2027-01-01",
+  "updatedAt": null,
+  "episodes": {},
+  "pendingEmails": [],
+  "totals": {
+    "songs": 0,
+    "costUsd": 0
+  },
+  "lastRun": null
+}

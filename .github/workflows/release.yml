@@ -1,0 +1,98 @@
+name: Liberar videos (privado → público)
+
+# SOLO después de que el canal haya superado la auditoría de la API de YouTube
+# (o cuando quieras hacer públicos los videos ya subidos).
+# Ejecuta scripts/youtube_release.mjs, que cambia la privacidad de los videos
+# ya publicados (videos.update part=status) y actualiza state/published.json.
+#
+# Recuerda cambiar también la variable del repositorio YOUTUBE_PRIVACY a
+# "public" para que los NUEVOS videos se suban ya públicos.
+
+on:
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: 'Nueva privacidad'
+        required: true
+        default: 'public'
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+      dry_run:
+        description: 'Solo mostrar qué se cambiaría (sin tocar YouTube)'
+        required: false
+        default: false
+        type: boolean
+      limit:
+        description: 'Máximo de videos a cambiar (0 = todos)'
+        required: false
+        default: '0'
+        type: string
+      episode_id:
+        description: 'ID(s) concretos separados por coma (opcional)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lumi-y-toto-pipeline
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Cambiar privacidad en YouTube
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: UTC
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dependencias Node
+        run: npm ci --no-audit --no-fund
+
+      - name: Liberar videos
+        run: |
+          ARGS=(--privacy "$INPUT_PRIVACY" --limit "$INPUT_LIMIT")
+          if [ -n "$INPUT_EPISODE_ID" ]; then ARGS+=(--id "$INPUT_EPISODE_ID"); fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          node scripts/youtube_release.mjs "${ARGS[@]}"
+        env:
+          INPUT_PRIVACY: ${{ inputs.privacy }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run || false }}
+          INPUT_LIMIT: ${{ inputs.limit || '0' }}
+          INPUT_EPISODE_ID: ${{ inputs.episode_id || '' }}
+
+      - name: Guardar estado (si hubo cambios)
+        if: always() && inputs.dry_run != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/published.json
+          if git diff --cached --quiet; then
+            echo "El estado no ha cambiado."
+            exit 0
+          fi
+          git commit -m "chore(state): videos liberados $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${BRANCH}"; then exit 0; fi
+            git pull --rebase --autostash origin "${BRANCH}" || true
+            sleep 3
+          done
+          exit 1

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+output/
+work/
+.env
+.DS_Store
+__pycache__/
+*.pyc
+scripts/audio/__pycache__/
+public/assets/episode.json
+public/assets/song.json
+public/assets/thumb.json
+public/assets/final_mix.wav
+public/assets/final_mix.mp3
+scripts/cache/

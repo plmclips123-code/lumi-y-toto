@@ -1,0 +1,6 @@
+# Dependencias de Python para el audio de Lumi y Toto
+# (se instalan en GitHub Actions con: pip install -r scripts/audio/requirements.txt)
+faster-whisper>=1.1.0
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12.1
