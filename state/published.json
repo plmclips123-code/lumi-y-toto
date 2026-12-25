@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-24T22:35:51.693Z",
+  "updatedAt": "2026-12-25T00:29:13.846Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -33,27 +33,56 @@
       "emailError": null,
       "prevPrivacyStatus": "private",
       "releasedAt": "2026-12-24T22:35:51.693Z"
+    },
+    "ep-01-pm": {
+      "status": "published",
+      "publishedAt": "2026-12-25T00:29:09Z",
+      "uploadedAt": "2026-12-25T00:29:12.117Z",
+      "videoId": "Gt6NQLV-ISw",
+      "url": "https://www.youtube.com/watch?v=Gt6NQLV-ISw",
+      "schedule": {
+        "date": "2027-01-01",
+        "slot": "pm",
+        "slotLabel": "Tarde",
+        "slotCron": "20:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": false,
+      "thumbnailError": "HTTP 403: The authenticated user doesn't have permissions to upload and set custom video thumbnails. (el canal probablemente aún no está verificado por teléfono para miniaturas personalizadas)",
+      "title": "Ositos en el Bosque 🧸 | Lumi y Toto | Canciones Infantiles",
+      "duration": 145.719,
+      "bpm": 118.97,
+      "songTitle": "Ositos en el Bosque",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MAN7FS77Q4B6VC7ETGKVHQ7S",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-25T00:29:13.845Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 1,
-    "costUsd": 0.004
+    "songs": 2,
+    "costUsd": 0.008
   },
   "lastRun": {
-    "at": "2026-12-24T21:47:39.658Z",
+    "at": "2026-12-25T00:29:13.846Z",
     "dryRun": false,
     "selected": [
-      "ep-01-am"
+      "ep-01-pm"
     ],
     "results": [
       {
-        "id": "ep-01-am",
+        "id": "ep-01-pm",
         "status": "published",
-        "videoId": "eFRWE5ph9G4",
+        "videoId": "Gt6NQLV-ISw",
         "error": null
       }
     ],
-    "seconds": 2402
+    "seconds": 2240.5
   }
 }
