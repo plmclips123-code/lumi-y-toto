@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-26T20:52:36.219Z",
+  "updatedAt": "2026-12-26T20:57:59.557Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -149,6 +149,12 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-03-pm": {
+      "status": "failed",
+      "failedAt": "2026-12-26T20:57:59.556Z",
+      "error": "Error en la página de miniatura: ReferenceError: rnd is not defined at Ux (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:100025) at Ox (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:104770) at new Jx (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:112647) at fe (http://127.0.0.1:35583/assets/thumbnail-CbBYTsim.js:1:2721)",
+      "attempts": 1
     }
   },
   "pendingEmails": [],
@@ -157,19 +163,19 @@
     "costUsd": 0.02
   },
   "lastRun": {
-    "at": "2026-12-26T20:52:36.219Z",
+    "at": "2026-12-26T20:57:59.557Z",
     "dryRun": false,
     "selected": [
-      "ep-03-am"
+      "ep-03-pm"
     ],
     "results": [
       {
-        "id": "ep-03-am",
-        "status": "skipped",
-        "videoId": "XA5jlWNDPis",
-        "error": null
+        "id": "ep-03-pm",
+        "status": "failed",
+        "videoId": null,
+        "error": "Error en la página de miniatura: ReferenceError: rnd is not defined at Ux (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:100025) at Ox (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:104770) at new Jx (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:112647) at fe (http://127.0.0.1:35583/assets/thumbnail-CbBYTsim.js:1:2721)"
       }
     ],
-    "seconds": 0
+    "seconds": 55.8
   }
 }
