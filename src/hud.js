@@ -182,7 +182,7 @@ export class Hud {
     if (this._textsReady) return;
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     this._drawTitle(0);
-    this._drawEndCard();
+    // El end card se dibuja dinámicamente cada frame en _updateEnd con animaciones
     this._textsReady = true;
   }
 
@@ -748,7 +748,7 @@ export class Hud {
   }
 
   /* ------------------------------ TARJETA FINAL ------------------------------ */
-  _drawEndCard() {
+  _drawEndCard(t) {
     const { ctx, tex } = this.end;
     const pal = this.palette;
     ctx.clearRect(0, 0, W, H);
@@ -779,7 +779,7 @@ export class Hud {
     ctx.strokeStyle = 'rgba(38, 182, 173, 0.5)';
     ctx.stroke();
 
-    // título
+    // título con letras saltarinas (animado con t)
     const text = String(this.meta.title || 'Lumi y Toto');
     const colors = pal.title;
     const chars = [...text];
@@ -802,12 +802,27 @@ export class Hud {
     let ci = 0;
     chars.forEach((c, i) => {
       if (c !== ' ') {
+        const wob = Math.sin(t * 4 + i * 0.6) * 4;
+        const tilt = Math.sin(t * 2.5 + i * 0.8) * 0.03;
+        ctx.save();
+        ctx.translate(x + ws[i] / 2, ty + wob);
+        ctx.rotate(tilt);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = Math.max(8, fsize * 0.15);
-        ctx.strokeText(c, x, ty);
+        ctx.strokeText(c, -ws[i] / 2, 0);
         ctx.fillStyle = colors[ci % colors.length];
         ci++;
-        ctx.fillText(c, x, ty);
+        ctx.fillText(c, -ws[i] / 2, 0);
+        ctx.restore();
+      } else {
+        // burbuja decorativa en espacios
+        ctx.save();
+        ctx.translate(x + ws[i] / 2 + 5, ty - 10 + Math.sin(t * 3 + i) * 6);
+        ctx.fillStyle = pal.bubbles[i % pal.bubbles.length] ?? '#ff6f91';
+        ctx.beginPath();
+        ctx.arc(0, 0, 12 + Math.sin(t * 4 + i) * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
       x += ws[i];
     });
@@ -821,18 +836,132 @@ export class Hud {
       if (ctx.measureText(thanks).width <= cw - 90) break;
       thFont -= 2;
     }
+    const thanksPop = 1 + Math.sin(t * 6) * 0.05;
+    ctx.save();
+    ctx.translate(W / 2, 316);
+    ctx.scale(thanksPop, thanksPop);
     ctx.fillStyle = '#4a1f57';
-    ctx.fillText(thanks, W / 2, 316);
+    ctx.fillText(thanks, 0, 0);
+    ctx.restore();
     ctx.font = '700 30px Fredoka, sans-serif';
     ctx.fillStyle = '#7a4b8a';
     const sub = String(this.meta.endCard?.sub || 'y besos al viento');
     ctx.fillText(sub, W / 2, 370);
 
+    // ── MENSAJE "LIKE Y SUSCRÍBETE" CON ANIMACIONES PARA NIÑOS ──
+    const likeSub = String(this.meta.endCard?.likeSubscribe || '¡No olvides darle like y suscribirte para más aventuras de Lumi y Toto!');
+    const lsFont = 34;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${lsFont}px Fredoka, sans-serif`;
+    const lsW = ctx.measureText(likeSub).width;
+    const lsX = W / 2;
+    const lsY = 430;
+    // Fondo brillante animado detrás del mensaje
+    const lsPop = 1 + Math.sin(t * 8) * 0.1;
+    const lsGlow = 0.4 + 0.3 * Math.abs(Math.sin(t * 4));
+    const grad = ctx.createRadialGradient(lsX, lsY, 10, lsX, lsY, lsW / 2 + 40);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * lsGlow})`);
+    grad.addColorStop(1, `rgba(255, 255, 255, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(lsX, lsY, lsW / 2 + 50, 0, Math.PI * 2);
+    ctx.fill();
+    // Texto del mensaje
+    ctx.fillStyle = '#4a1f57';
+    ctx.shadowColor = 'rgba(255, 111, 145, 0.6)';
+    ctx.shadowBlur = 12;
+    ctx.fillText(likeSub, lsX, lsY);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // Animaciones: pulgar arriba (👍) y campana (🔔) que saltan alternados
+    const thumbsT = Math.sin(t * 5) * 14; // salto vertical del pulgar
+    const bellT = Math.cos(t * 5 + 1) * 14; // salto vertical de la campana (fase opuesta)
+    const thumbsScale = 1 + Math.sin(t * 10) * 0.12;
+    const bellScale = 1 + Math.cos(t * 10) * 0.12;
+
+    // 👍 Pulgar arriba a la izquierda del mensaje
+    ctx.save();
+    ctx.translate(lsX - 150, lsY - 50 + thumbsT);
+    ctx.scale(thumbsScale, thumbsScale);
+    ctx.rotate(Math.sin(t * 3) * 0.1);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 72px sans-serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillText('👍', 3, 3);
+    ctx.fillStyle = '#4a1f57';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.strokeText('👍', 0, 0);
+    ctx.fillText('👍', 0, 0);
+    ctx.restore();
+
+    // 🔔 Campana a la derecha del mensaje
+    ctx.save();
+    ctx.translate(lsX + 150, lsY - 50 + bellT);
+    ctx.scale(bellScale, bellScale);
+    ctx.rotate(Math.cos(t * 3) * 0.1);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 72px sans-serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillText('🔔', 3, 3);
+    ctx.fillStyle = '#ffd700';
+    ctx.strokeStyle = '#4a1f57';
+    ctx.lineWidth = 5;
+    ctx.strokeText('🔔', 0, 0);
+    ctx.fillText('🔔', 0, 0);
+    // Anillo de sonido alrededor de la campana
+    const ringR = 30 + Math.sin(t * 12) * 8;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 215, 0, ${0.5 * (1 - Math.abs(Math.sin(t * 12)))})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // Botón "SUSCRÍBETE" animado debajo del mensaje
+    const subBtnPulse = 1 + Math.sin(t * 7) * 0.15;
+    const subBtnX = W / 2;
+    const subBtnY = lsY + 45;
+    const subBtnW = 320;
+    const subBtnH = 60;
+    ctx.save();
+    ctx.translate(subBtnX, subBtnY);
+    ctx.scale(subBtnPulse, subBtnPulse);
+    rr(ctx, -subBtnW / 2, -subBtnH / 2, subBtnW, subBtnH, 30);
+    const btnGrad = ctx.createLinearGradient(-subBtnW / 2, -subBtnH / 2, subBtnW / 2, subBtnH / 2);
+    btnGrad.addColorStop(0, '#ff6f91');
+    btnGrad.addColorStop(1, '#ff5fa2');
+    ctx.fillStyle = btnGrad;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SUSCRÍBETE 👇', 0, 0);
+    // Flecha abajo parpadeante
+    const arrowAlpha = 0.5 + 0.5 * Math.abs(Math.sin(t * 10));
+    ctx.globalAlpha = arrowAlpha;
+    ctx.font = '700 40px sans-serif';
+    ctx.fillText('▼', 0, 22);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
     // burbujas decorativas (detrás de las insignias para no tapar el texto)
     const decoCols = [0, 2, 1, 4, 2, 5].map((i) => mixHex(pal.bubbles[i % pal.bubbles.length] ?? '#ff6f91', '#ffffff', 0.62));
     const deco = [
-      [cx + 36, cy + 26, 34, decoCols[0]], [cx + cw - 40, cy + 50, 42, decoCols[1]], [cx + cw - 92, cy + chh - 38, 28, decoCols[2]],
-      [cx + 70, cy + chh - 46, 24, decoCols[3]], [cx - 42, cy + chh - 70, 22, decoCols[4]], [cx + cw + 36, cy + chh - 96, 26, decoCols[5]],
+      [cx + 36, cy + 26 + Math.sin(t * 2) * 4, 34, decoCols[0]],
+      [cx + cw - 40, cy + 50 + Math.cos(t * 2.5) * 4, 42, decoCols[1]],
+      [cx + cw - 92, cy + chh - 38 + Math.sin(t * 1.8) * 4, 28, decoCols[2]],
+      [cx + 70, cy + chh - 46 + Math.cos(t * 2.2) * 4, 24, decoCols[3]],
+      [cx - 42, cy + chh - 70 + Math.sin(t * 2.7) * 4, 22, decoCols[4]],
+      [cx + cw + 36, cy + chh - 96 + Math.cos(t * 1.9) * 4, 26, decoCols[5]],
     ];
     for (const [dx, dy, dr, col] of deco) {
       ctx.beginPath();
@@ -848,22 +977,27 @@ export class Hud {
       ctx.fill();
     }
 
-    // insignias
+    // insignias (animadas con leve pulsación)
     const badges = ['Canción original', 'Voz y música con IA', 'Hecho con Three.js'];
     ctx.font = '700 24px Nunito, Fredoka, sans-serif';
     const bw = badges.map((b) => ctx.measureText(b).width + 44);
     const gap = 16;
     const totalB = bw.reduce((a, b) => a + b, 0) + gap * (badges.length - 1);
     let bx = (W - totalB) / 2;
-    const by = 408;
+    const by = 408 + Math.sin(t * 3) * 2;
     badges.forEach((b, i) => {
-      rr(ctx, bx, by, bw[i], 46, 23);
+      const badgePop = 1 + Math.sin(t * 5 + i * 2) * 0.03;
+      ctx.save();
+      ctx.translate(bx + bw[i] / 2, by + 24);
+      ctx.scale(badgePop, badgePop);
+      rr(ctx, -bw[i] / 2, -23, bw[i], 46, 23);
       ctx.fillStyle = [mixHex(pal.bubbles[0] ?? '#ff6f91', '#ffffff', 0.78), mixHex(pal.bubbles[2] ?? '#26b6ad', '#ffffff', 0.8), mixHex(pal.bubbles[4] ?? '#b99cf6', '#ffffff', 0.78)][i % 3];
       ctx.fill();
       ctx.fillStyle = '#4a1f57';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(b, bx + bw[i] / 2, by + 24);
+      ctx.fillText(b, 0, 0);
+      ctx.restore();
       bx += bw[i] + gap;
     });
     tex.needsUpdate = true;
@@ -879,6 +1013,10 @@ export class Hud {
       this.end.mat.opacity = p;
       const s = 0.94 + 0.06 * easeOutBack(clamp((t - start) / 1.0, 0, 1), 1.2);
       this.end.mesh.scale.setScalar(s);
+    }
+    // Redibujar el end card cada frame para las animaciones de like/suscribirse
+    if (this.end.mesh.visible && p > 0.01) {
+      this._drawEndCard(t);
     }
     const fp = smooth(duration - 0.75, duration - 0.08, t);
     this.fade.mesh.visible = fp > 0.005;

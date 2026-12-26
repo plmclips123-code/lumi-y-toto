@@ -100,7 +100,7 @@ SECTION_DEFS = [
     ("chorus3", "Coro final", "finale", (22, 26)),
     ("outro", "Outro", "finale", (26, 30)),
 ]
-SCENE_ORDER = ["garden", "playhouse", "sky", "finale"]
+SCENE_ORDER = ["garden", "playhouse", "sky", "finale", "beach", "space", "castle"]
 LYRIC_KEYS = ["verse1", "chorus", "verse2", "chorus", "bridge", "chorus", "outro"]
 # Sung line index -> section id
 GROUP_OF_LINE = (
@@ -646,17 +646,18 @@ def compute_boundaries(song_lines: list[dict], duration: float) -> list[float]:
     return out
 
 
-def build_sections(bounds: list[float], duration: float, labels: dict | None):
+def build_sections(bounds: list[float], duration: float, labels: dict | None, env_shift: int = 0):
     bounds_r = [round(float(b), 3) for b in bounds]
     labels = labels if isinstance(labels, dict) else {}
     sections = []
-    for i, (sid, default_label, scene, _rng) in enumerate(SECTION_DEFS):
+    for i, (sid, default_label, _scene, _rng) in enumerate(SECTION_DEFS):
         label = labels.get(sid)
         label = str(label).strip() if isinstance(label, str) else ""
         if not label:
             label = default_label
         start = 0.0 if i == 0 else bounds_r[i - 1]
         end = round(float(duration), 3) if i == len(SECTION_DEFS) - 1 else bounds_r[i]
+        scene = SCENE_ORDER[(i + env_shift) % len(SCENE_ORDER)]
         sections.append({"id": sid, "label": label, "scene": scene, "start": start, "end": end})
     return sections, bounds_r
 
@@ -1005,6 +1006,7 @@ def build_song_json(
         "endCard": {
             "thanks": str(end_card.get("thanks", "¡Gracias por cantar con Lumi y Toto!")),
             "sub": str(end_card.get("sub", "")),
+            "likeSubscribe": str(end_card.get("likeSubscribe", "¡No olvides darle like y suscribirte para más aventuras de Lumi y Toto!")),
         },
         "theme": build_theme(episode),
         "sceneOrder": list(SCENE_ORDER),
@@ -1138,7 +1140,7 @@ def main(argv=None):
         # ---------------- d) Song lines, boundaries, sections ----------------
         song_lines = build_song_lines(all_lines, align["times"], duration)
         raw_bounds = compute_boundaries(song_lines, duration)
-        sections, bounds = build_sections(raw_bounds, duration, episode.get("sectionLabels"))
+        sections, bounds = build_sections(raw_bounds, duration, episode.get("sectionLabels"), env_shift=int(episode.get("seed", 1)) % len(SCENE_ORDER))
         b1 = bounds[0]
         print("[sections] " + " | ".join(f"{s['id']} {s['start']:.2f}-{s['end']:.2f} ({s['scene']})" for s in sections), flush=True)
 

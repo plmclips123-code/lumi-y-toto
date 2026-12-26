@@ -776,6 +776,7 @@ export function buildCatalog() {
           thanks: '¡Gracias por cantar con Lumi y Toto!',
           // Sin emoji: este texto se dibuja en el canvas del video (fuente Linux).
           sub: `${topic.tag} y besos al viento`,
+          likeSubscribe: '¡No olvides darle like y suscribirte para más aventuras de Lumi y Toto!',
         },
       };
 

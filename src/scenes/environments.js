@@ -902,6 +902,147 @@ function buildSky() {
 /* -------------------------------------------------------------------------- */
 /*  Environment registry & per-environment atmosphere                          */
 /* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/*  BEACH (arena, olas, sol, conchas — ambiente veraniego)                    */
+/* -------------------------------------------------------------------------- */
+function buildBeach() {
+  const g = group('Beach');
+  const dynamic = {};
+  const sandMat = clay(0xf4d17f, { roughness: 0.8 });
+  const ground = plane(70, 52, sandMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -8] });
+  ground.receiveShadow = true;
+  g.add(ground);
+  const waterMat = clay(0x4fc3d9, { roughness: 0.4, clearcoat: 0.5, sheen: 0.6 });
+  const water = plane(70, 30, waterMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -12] });
+  water.receiveShadow = true;
+  g.add(water);
+  dynamic.waves = [];
+  for (let i = 0; i < 5; i++) {
+    const wave = add(g, capsule(0.05, 2, clay(0xffffff, { roughness: 0.5, transparent: true, opacity: 0.5 }), { seg: 16, cast: false }), [0, 0.1, -10 + i * 2], [PI / 2, 0, 0], [1, 0.6, 1]);
+    dynamic.waves.push({ mesh: wave, phase: i * 1.5 });
+  }
+  const shellCols = [0xff6b9d, 0xffc13b, 0x7fc8ff, 0xffffff];
+  for (let i = 0; i < 12; i++) {
+    const sx = -6 + rnd() * 12;
+    const sz = -2 + rnd() * 8;
+    const shell = add(g, sphere(0.15, clay(shellCols[i % shellCols.length], { roughness: 0.3 }), { seg: 16, scale: [1, 0.5, 0.8] }), [sx, 0.02, sz], [0, rnd() * TAU, 0]);
+    shell.castShadow = false;
+  }
+  dynamic.sun = addSun(g, -4, 5, -9, 1, true);
+  dynamic.clouds = [
+    addCloud(g, 2, 4.5, -10, 1.1, 0xffffff, 0.95),
+    addCloud(g, -4, 3.8, -12, 0.9, 0xfff8ef, 0.9),
+  ];
+  dynamic.cloudBase = dynamic.clouds.map((c) => c.position.x);
+  function update(t) {
+    if (dynamic.sun) dynamic.sun.rays.rotation.z = t * 0.2;
+    dynamic.clouds.forEach((c, i) => { c.position.x = dynamic.cloudBase[i] + Math.sin(t * 0.06 + i * 1.5) * 0.6; });
+    dynamic.waves.forEach((w, i) => {
+      w.mesh.position.y = 0.1 + Math.sin(t * 2 + w.phase) * 0.15;
+      w.mesh.scale.y = 0.6 + Math.sin(t * 2 + w.phase) * 0.2;
+    });
+  }
+  return { group: g, update };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  ESPACIO (estrellas, planetas, nebulosa — ambiente cósmico)                */
+/* -------------------------------------------------------------------------- */
+function buildSpace() {
+  const g = group('Space');
+  const dynamic = { stars: [], planets: [] };
+  const spaceMat = clay(0x0a0a2a, { roughness: 1 });
+  const ground = plane(70, 52, spaceMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -20] });
+  g.add(ground);
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  for (let i = 0; i < 60; i++) {
+    const sx = -8 + rnd() * 16;
+    const sy = 0 + rnd() * 10;
+    const sz = -15 - rnd() * 10;
+    const size = 0.15 + rnd() * 0.3;
+    const star = new THREE.Mesh(new THREE.SphereGeometry(size, 8, 8), starMat);
+    star.position.set(sx, sy, sz);
+    star.castShadow = false;
+    star.receiveShadow = false;
+    g.add(star);
+    dynamic.stars.push({ mesh: star, phase: rnd() * TAU, speed: 1 + rnd() * 3 });
+  }
+  const planetSpecs = [
+    { x: -5, y: 3, z: -8, r: 1.2, col: 0xff6b9d, speed: 0.8 },
+    { x: 6, y: 1, z: -10, r: 0.9, col: 0x7fc8ff, speed: 1.2 },
+    { x: -2, y: 5, z: -12, r: 1.5, col: 0xffd166, speed: 0.6 },
+    { x: 3, y: -1, z: -9, r: 0.7, col: 0x06d6a0, speed: 1.5 },
+  ];
+  planetSpecs.forEach((spec) => {
+    const planet = add(g, sphere(spec.r, clay(spec.col, { roughness: 0.3, clearcoat: 0.5, sheen: 0.6 }), { seg: 32 }), [spec.x, spec.y, spec.z]);
+    planet.castShadow = false;
+    dynamic.planets.push({ mesh: planet, ...spec, angle: rnd() * TAU });
+  });
+  dynamic.sun = addSun(g, -6, 6, -7, 0.8, false);
+  function update(t) {
+    for (const s of dynamic.stars) {
+      const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * s.speed + s.phase));
+      s.mesh.scale.setScalar(0.6 + 0.8 * tw);
+    }
+    for (const pl of dynamic.planets) {
+      pl.angle += t * 0.01 * pl.speed;
+      pl.mesh.position.y = pl.y + Math.sin(pl.angle) * 0.3;
+      pl.mesh.position.x = pl.x + Math.cos(pl.angle) * 0.2;
+      pl.mesh.rotation.y = t * 0.5;
+    }
+    if (dynamic.sun) dynamic.sun.rays.rotation.z = -t * 0.15;
+  }
+  return { group: g, update };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  CASTILLO (torres, dragones, mágico — ambiente de cuento)                  */
+/* -------------------------------------------------------------------------- */
+function buildCastle() {
+  const g = group('Castle');
+  const dynamic = {};
+  const grassMat = clay(0x6fce97, { roughness: 0.8 });
+  const ground = plane(70, 52, grassMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -8] });
+  ground.receiveShadow = true;
+  g.add(ground);
+  const stoneMat = clay(0xd4c7b5, { roughness: 0.7 });
+  const towerSpecs = [[-4, 0, -4, 1.4], [4, 0, -4, 1.4], [-4, 0, 2, 1.2], [4, 0, 2, 1.2]];
+  towerSpecs.forEach(([tx, ty, tz, h]) => {
+    const tower = group('tower', [tx, ty, tz]);
+    add(tower, cylinder(0.5, h, stoneMat, { seg: 24 }), [0, h / 2, 0]);
+    add(tower, cylinder(0.65, 0.25, clay(0xaa9988, { roughness: 0.5 }), { seg: 24 }), [0, h + 0.12, 0]);
+    add(tower, sphere(0.35, glossy(PALETTE.sun, { roughness: 0.3 }), { seg: 20 }), [0, h + 0.4, 0]);
+    g.add(tower);
+  });
+  add(g, rbox(10, 2, 0.4, 0.1, stoneMat), [0, 1, -4]);
+  add(g, rbox(1.6, 2.2, 0.45, 0.1, clay(0x8b5a3c, { roughness: 0.6 })), [-0.8, 1.1, -4.25]);
+  const flagCols = [0xff6b9d, 0xffd166, 0x06d6a0, 0x118ab2];
+  for (let i = 0; i < 4; i++) {
+    const fx = -3.5 + i * 2.3;
+    const flag = group('flag', [fx, 2, -4]);
+    add(flag, cylinder(0.03, 1.2, clay(0x8b5a3c, { roughness: 0.5 }), { seg: 12 }), [0, 0.6, 0]);
+    const flagMat = clay(flagCols[i % flagCols.length], { roughness: 0.5, sheen: 0.6 });
+    add(flag, capsule(0.4, 0.5, flagMat, { radialSeg: 10, scale: [1, 1, 0.3] }), [0.4, 0.9, 0], [0, 0, 0.3]);
+    g.add(flag);
+    dynamic.flags = dynamic.flags || [];
+    dynamic.flags.push({ obj: flag, phase: i });
+  }
+  dynamic.sun = addSun(g, 4, 5, -8, 1, true);
+  dynamic.clouds = [
+    addCloud(g, -3, 4, -10, 1.2, 0xfff0f5, 0.95),
+    addCloud(g, 3, 3.5, -12, 1.0, 0xfff8ef, 0.9),
+  ];
+  dynamic.cloudBase = dynamic.clouds.map((c) => c.position.x);
+  function update(t) {
+    if (dynamic.sun) dynamic.sun.rays.rotation.z = t * 0.18;
+    dynamic.clouds.forEach((c, i) => { c.position.x = dynamic.cloudBase[i] + Math.sin(t * 0.05 + i * 1.4) * 0.5; });
+    if (dynamic.flags) {
+      dynamic.flags.forEach((f, i) => { f.obj.rotation.z = Math.sin(t * 4 + f.phase) * 0.15; });
+    }
+  }
+  return { group: g, update };
+}
+
 export const ENV_ATMOSPHERE = {
   garden: {
     background: [[0, '#7ec8f8'], [0.5, '#c9ecff'], [0.82, '#fff0d4'], [1, '#ffe4d0']],
@@ -935,6 +1076,30 @@ export const ENV_ATMOSPHERE = {
     dir: { color: 0xffe8c2, intensity: 2.7, pos: [4.4, 8.0, 6.0] },
     point: null,
   },
+  beach: {
+    background: [[0, '#7ec8f8'], [0.4, '#fff0d4'], [0.8, '#ffe4d0'], [1, '#fff8e1']],
+    fog: { color: 0xffe4b5, near: 22, far: 50 },
+    exposure: 1.06,
+    hemi: { sky: 0xe4f6ff, ground: 0xfff1d8, intensity: 1.2 },
+    dir: { color: 0xfff1d8, intensity: 2.9, pos: [-3.0, 9.0, 6.0] },
+    point: null,
+  },
+  space: {
+    background: [[0, '#0a0a2a'], [0.4, '#1a1a4a'], [0.7, '#2a1a4a'], [1, '#3a1a5a']],
+    fog: { color: 0x1a1a4a, near: 30, far: 60 },
+    exposure: 0.95,
+    hemi: { sky: 0x1a1a4a, ground: 0x0a0a2a, intensity: 0.6 },
+    dir: { color: 0xffd700, intensity: 1.5, pos: [-6.0, 8.0, 5.0] },
+    point: null,
+  },
+  castle: {
+    background: [[0, '#7ec8f8'], [0.4, '#c9ecff'], [0.8, '#ffe4d0'], [1, '#ffe4d0']],
+    fog: { color: 0xd6efff, near: 20, far: 48 },
+    exposure: 1.03,
+    hemi: { sky: 0xe4f6ff, ground: 0xfff1d8, intensity: 1.15 },
+    dir: { color: 0xfff1d8, intensity: 2.6, pos: [-4.0, 8.5, 6.0] },
+    point: null,
+  },
 };
 
 export function buildEnvironments() {
@@ -942,5 +1107,8 @@ export function buildEnvironments() {
   const playhouse = buildPlayhouse();
   const sky = buildSky();
   const finale = buildGarden({ festive: true });
-  return { garden, playhouse, sky, finale };
+  const beach = buildBeach();
+  const space = buildSpace();
+  const castle = buildCastle();
+  return { garden, playhouse, sky, finale, beach, space, castle };
 }
