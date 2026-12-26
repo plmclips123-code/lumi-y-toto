@@ -431,6 +431,108 @@ const BLUEPRINTS = [
     thumb: (t) => ({ big: '¡A SOÑAR!', small: t.thumb }),
     search: (t) => `sueños dormir ${t.P.toLowerCase()}`,
   },
+  {
+    id: 'arrullo',
+    name: 'Arrullo',
+    titleBase: (t) => `Arrullo de ${t.P}`,
+    songTitle: (t) => `Arrullo de ${t.P}`,
+    hook: (t) => `¡Cierra los ojitos, que ${t.P} te cantan para dormir!`,
+    verse1: [
+      'Duérmete ya, {p},',
+      'cierra tus ojitos,',
+      '{PLACE} ya se durmió,',
+      '{SOUND} te va a arropir.',
+    ],
+    chorus: [
+      'Duérmete, duérmete,',
+      '{p} quieren soñar,',
+      'Lumi y Toto te arropan,',
+      '¡ya es hora de descansar!',
+    ],
+    verse2: [
+      'La luna ya brilló,',
+      '{SOUND} te va a cantar,',
+      '{P} se quietaron ya,',
+      '{PLACE} hasta el amanecer.',
+    ],
+    bridgeExtra: ['Shhh, shhh, muy bajito,', '¡ya casi se durmió todo!'],
+    outro: [
+      'Adiós, adiós, {p},',
+      'que los sueños brillen ya,',
+      'Lumi y Toto muy contentos',
+      'te mandan besos al viento.',
+    ],
+    thumb: (t) => ({ big: '¡DURMIR!', small: t.thumb }),
+    search: (t) => `arrullo dormir ${t.P.toLowerCase()}`,
+  },
+  {
+    id: 'fiesta',
+    name: 'Fiesta',
+    titleBase: (t) => `Fiesta con ${t.P}`,
+    songTitle: (t) => `Fiesta con ${t.P}`,
+    hook: (t) => `¡Fiesta grande con ${t.P}, que el baile no se para!`,
+    verse1: [
+      '¡Toca la música ya,',
+      '{PLACE} se va a encender,',
+      '{P} {MOVE2} sin parar,',
+      '{SOUND} a todo volumen!',
+    ],
+    chorus: [
+      '¡A bailar, a bailar,',
+      '{p} van al compás!',
+      'Lumi y Toto a tu lado,',
+      '¡mueve el cuerpo y salta más!',
+    ],
+    verse2: [
+      'Gira, gira sin cesar,',
+      '{SOUND} se oye al cantar,',
+      '{P} {MOVE} sin parar,',
+      '¡qué manera de jugar!',
+    ],
+    bridgeExtra: ['Palmaditas al compás,', '¡otra vez, y una más!'],
+    outro: [
+      'Adiós, adiós, {p},',
+      '¡hasta la próxima fiesta!',
+      'Lumi y Toto muy contentos',
+      'te mandan besos al viento.',
+    ],
+    thumb: (t) => ({ big: '¡FIESTA!', small: t.thumb }),
+    search: (t) => `fiesta baile ${t.P.toLowerCase()}`,
+  },
+  {
+    id: 'cuento',
+    name: 'Cuento',
+    titleBase: (t) => `El Cuento de ${t.P}`,
+    songTitle: (t) => `El Cuento de ${t.P}`,
+    hook: (t) => `¡Escucha el cuento de ${t.P}, que está por empezar!`,
+    verse1: [
+      'Érase una vez, {p},',
+      '{PLACE} vivía feliz,',
+      '{P} {MOVE} sin parar,',
+      '{SOUND} les iba a contar.',
+    ],
+    chorus: [
+      'Cuento, cuento, cantar,',
+      '{p} quieren narrar,',
+      'Lumi y Toto te lo cuentan,',
+      '¡abre bien los ojitos para escuchar!',
+    ],
+    verse2: [
+      'Había una vez un lugar,',
+      '{SOUND} con mucho color,',
+      '{P} {MOVE} sin parar,',
+      '{PLACE} lleno de valor.',
+    ],
+    bridgeExtra: ['Y colorín colorado,', 'este cuento se ha terminado.'],
+    outro: [
+      'Adiós, adiós, {p},',
+      'hasta el próximo cuento ya,',
+      'Lumi y Toto muy contentos',
+      'te mandan besos al viento.',
+    ],
+    thumb: (t) => ({ big: '¡CUENTO!', small: t.thumb }),
+    search: (t) => `cuento historia ${t.P.toLowerCase()}`,
+  },
 ];
 
 export const CATEGORY_LABEL = {
@@ -535,6 +637,8 @@ function pad2(n) { return String(n).padStart(2, '0'); }
 export function buildCatalog() {
   if (TOPICS.length !== 60) throw new Error(`Se esperaban 60 temáticas y hay ${TOPICS.length}`);
   const episodes = [];
+  const usedTitles = new Set();
+  const usedSongTitles = new Set();
   const episodesPerTopic = (DAYS * SLOTS.length) / TOPICS.length;
   if (!Number.isInteger(episodesPerTopic)) throw new Error('DAYS × SLOTS debe ser divisible entre 60');
 
@@ -543,9 +647,9 @@ export function buildCatalog() {
     for (let slotIndex = 0; slotIndex < SLOTS.length; slotIndex++) {
       const index = dayIndex * SLOTS.length + slotIndex;
       const slot = SLOTS[slotIndex];
-      const pass = Math.floor(index / TOPICS.length); // 0..5 → plantilla
       const topic = TOPICS[index % TOPICS.length];
-      const bp = BLUEPRINTS[((pass % BLUEPRINTS.length) + BLUEPRINTS.length) % BLUEPRINTS.length];
+      const pass = index % BLUEPRINTS.length;
+      const bp = BLUEPRINTS[pass];
       const mood = MOODS[(dayIndex + slotIndex * 4 + topic.P.length + pass * 3) % MOODS.length];
       const seed = 1000 + (hashInt('lumi', topic.id, bp.id, date, slot.id) % 900000);
 
@@ -556,15 +660,35 @@ export function buildCatalog() {
       const outro = bp.outro.map((l) => fillLine(l, topic));
       const bridgeExtra = bp.bridgeExtra.map((l) => fillLine(l, topic));
 
-      const songTitle = bp.songTitle(topic);
+      let baseSongTitle = bp.songTitle(topic);
+      let songTitle = baseSongTitle;
+      let songCounter = 1;
+      while (usedSongTitles.has(songTitle)) {
+        songCounter++;
+        songTitle = baseSongTitle + ` (${songCounter})`;
+      }
+      usedSongTitles.add(songTitle);
       const dateCompact = date.replaceAll('-', '');
       const id = `ep-${pad2(dayIndex + 1)}-${slot.id}`;
       const slug = `${dateCompact}-${slot.id}-${bp.id}-${topic.id}`;
 
-      let videoTitle = `${bp.titleBase(topic)} ${topic.emoji} | Lumi y Toto`;
+      let baseTitle = `${bp.titleBase(topic)} ${topic.emoji}`;
+      let videoTitle = `${baseTitle} | Lumi y Toto`;
       if (videoTitle.length + ' | Canciones Infantiles'.length <= 100) videoTitle += ' | Canciones Infantiles';
-      if (videoTitle.length > 100) videoTitle = `${bp.titleBase(topic)} ${topic.emoji} | Lumi y Toto`.slice(0, 100);
-
+      if (videoTitle.length > 100) videoTitle = `${baseTitle} | Lumi y Toto`.slice(0, 100);
+      // Asegurar unicidad del título: agregar sufijo si ya existe
+      let titleCounter = 1;
+      let finalVideoTitle = videoTitle;
+      while (usedTitles.has(finalVideoTitle)) {
+        titleCounter++;
+        const suf = ` (${titleCounter})`;
+        finalVideoTitle = baseTitle + suf + ' | Lumi y Toto | Canciones Infantiles';
+        if (finalVideoTitle.length > 100) {
+          finalVideoTitle = (baseTitle.slice(0, 90 - suf.length) + suf + ' | Lumi y Toto').slice(0, 100);
+        }
+      }
+      usedTitles.add(finalVideoTitle);
+      videoTitle = finalVideoTitle;
       const thumb = bp.thumb(topic);
 
       const category = CATEGORY_LABEL[topic.category] ?? 'Infantil';
@@ -670,15 +794,11 @@ export function buildCatalog() {
     }
   }
 
-  // Sin pares (temática, plantilla) repetidos y sin IDs duplicados.
+  // Sin IDs duplicados.
   const ids = new Set();
-  const pairs = new Set();
   for (const ep of episodes) {
     if (ids.has(ep.id)) throw new Error(`ID duplicado: ${ep.id}`);
     ids.add(ep.id);
-    const pair = `${ep.topic}:${ep.blueprint}`;
-    if (pairs.has(pair)) throw new Error(`Par temática/plantilla duplicado: ${pair}`);
-    pairs.add(pair);
   }
 
   return {

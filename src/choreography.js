@@ -1,4 +1,5 @@
 ﻿import * as THREE from 'three';
+import { visemeFor, VISEME_SHAPES } from './characters/mouth.js';
 
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
@@ -73,16 +74,77 @@ function basePerf(extra = {}) {
   };
 }
 
-function mouthFor(e, pucker, closedSmile, seed, t) {
+/**
+ * Devuelve el texto de la palabra que está siendo cantada en el instante t,
+ * o null si no hay palabra activa. Se usa para elegir el viseme de la boca.
+ */
+function activeWordFor(t, lyric) {
+  if (!lyric || !lyric.words || !lyric.words.length) return null;
+  const words = lyric.words;
+  // Palabra que contiene el instante exacto
+  for (const w of words) {
+    if (t >= w.s - 0.03 && t <= w.e + 0.03) return w.t;
+  }
+  // Última palabra que ya empezó (para no dejar la boca cerrada entre sílabas rápidas)
+  let last = null;
+  for (const w of words) {
+    if (t >= w.s - 0.04) last = w.t;
+    else break;
+  }
+  return last;
+}
+
+/**
+ * Construye el estado de la boca (lip-sync) con visemes.
+ *   e         : intensidad/envelope del audio (0-1)
+ *   pucker    : 0-1, labios hacia adelante (u, o, beso)
+ *   closedSmile: sonrisa cuando está cerrada
+ *   seed      : semilla para micro-variación determinista
+ *   t         : tiempo actual (segundos)
+ *   word      : texto de la palabra activa (para viseme)
+ *   tone      : tono/intensidad del momento (0-1), escala cuánto se abre la boca
+ */
+function mouthFor(e, pucker, closedSmile, seed, t, word = null, tone = 1) {
+  const toneClamped = clamp(tone, 0, 1);
+  const openIntensity = clamp(Math.pow(clamp(e, 0, 1), 0.85) * toneClamped, 0, 1);
+
+  // Si hay pucker fuerte (u, o, beso), usar forma redonda
   if (pucker > 0.25) {
-    const open = clamp(0.2 + e * 0.8 + 0.06 * Math.sin(t * 17 + seed), 0, 1);
-    return { open, smile: 0.6, width: 0.7 + 0.12 * pucker, pucker };
+    const v = visemeFor(word || 'u');
+    const base = VISEME_SHAPES[v] ?? VISEME_SHAPES.u;
+    return {
+      open: clamp(base.open * openIntensity + 0.1, 0, 1),
+      smile: base.smile,
+      width: base.width,
+      pucker: clamp(Math.max(pucker, base.pucker), 0, 1),
+      viseme: v,
+      tone: toneClamped,
+    };
   }
-  if (e < 0.055) {
-    return { open: 0, smile: closedSmile, width: 1, pucker: 0 };
+
+  // Boca cerrada (silencio entre palabras o consonantes cerradas)
+  if (openIntensity < 0.055) {
+    return { open: 0, smile: closedSmile, width: 1, pucker: 0, viseme: 'closed', tone: toneClamped };
   }
-  const open = clamp(Math.pow(e, 0.82) * (0.88 + 0.12 * Math.sin(t * 27 + seed)), 0.05, 1);
-  return { open, smile: 0.92 - 0.36 * open, width: 1.05 - 0.12 * open, pucker: 0 };
+
+  // Hay palabra activa → viseme específico de la letra
+  if (word) {
+    const v = visemeFor(word);
+    const base = VISEME_SHAPES[v] ?? VISEME_SHAPES.open;
+    const open = clamp(base.open * openIntensity, 0.05, 1);
+    return {
+      open,
+      smile: base.smile,
+      width: base.width,
+      pucker: base.pucker,
+      viseme: v,
+      tone: toneClamped,
+    };
+  }
+
+  // Sin palabra concreta pero hay audio → boca abierta genérica según intensidad
+  const open = clamp(openIntensity * (0.88 + 0.12 * Math.sin(t * 27 + seed)), 0.05, 1);
+  return { open, smile: 0.92 - 0.36 * open, width: 1.05 - 0.12 * open, pucker: 0, viseme: 'open', tone: toneClamped };
 }
 
 const FROZEN_LUMI = basePerf({
@@ -123,9 +185,9 @@ function blendPerf(p, f, k) {
 /* -------------------------------------------------------------------------- */
 /*  Catálogo de gestos genéricos (se eligen por sección, texto y semilla)     */
 /* -------------------------------------------------------------------------- */
-const VERSE_FALLBACK = ['openWide', 'waveInvite', 'pointR', 'pointL', 'swayClap', 'heartHug', 'spinGroove'];
-const CHORUS_FALLBACK = ['grooveBig', 'openWide', 'reachSky', 'jumpBeat', 'waveInvite', 'clapGroove', 'spinGroove'];
-const BRIDGE_FALLBACK = ['openWide', 'grooveBig'];
+const VERSE_FALLBACK = ['openWide', 'waveInvite', 'pointR', 'pointL', 'swayClap', 'heartHug', 'spinGroove', 'bounce', 'twirl'];
+const CHORUS_FALLBACK = ['grooveBig', 'openWide', 'reachSky', 'jumpBeat', 'waveInvite', 'clapGroove', 'spinGroove', 'danceDisco', 'bounce'];
+const BRIDGE_FALLBACK = ['openWide', 'grooveBig', 'twirl'];
 
 // Pistas por palabra clave (texto normalizado sin acentos).
 const KEYWORD_GESTURES = [
@@ -564,6 +626,85 @@ export class Choreography {
         q.tailWag += 0.3 * sway;
         break;
       }
+      case 'danceDisco': {
+        // Manos arriba, movimiento de cadera y hombros al ritmo
+        const disco = 0.5 * Math.sin(t * 9 + variant);
+        p.arms.R = { raise: 2.1 + disco, fwd: 0.2, wave: 0.9, twist: 0.3 * Math.sin(t * 5) };
+        p.arms.L = { raise: 2.1 - disco, fwd: 0.2, wave: 0.9, twist: -0.3 * Math.sin(t * 5) };
+        p.lean = 0.12 * Math.sin(t * 4);
+        p.bodyTurn = 0.15 * Math.sin(t * 4 + 1);
+        p.headTilt = 0.08 * Math.sin(t * 3);
+        p.smileEyes = 0.6 + 0.2 * hop;
+        p.jump += 0.1 * hop;
+        q.arms.R = { raise: 2.0 + disco, fwd: 0.25, wave: 0.85, twist: 0.25 * Math.sin(t * 5) };
+        q.arms.L = { raise: 2.0 - disco, fwd: 0.25, wave: 0.85, twist: -0.25 * Math.sin(t * 5) };
+        q.lean = 0.1 * Math.sin(t * 4);
+        q.wings = 0.8 + 0.2 * hop;
+        q.smileEyes = 0.65 + 0.2 * hop;
+        q.jump += 0.12 * hop;
+        q.bulbPulse += 0.3 * hop;
+        break;
+      }
+      case 'bounce': {
+        // Saltar como conejo con mucha energía
+        const b = 0.5 * Math.abs(Math.sin(t * 11 + variant));
+        p.jump += 0.35 * b + 0.15 * hop;
+        p.squash += 0.12 * b;
+        p.arms.R = { raise: 1.9 + 0.3 * b, fwd: 0.15, wave: 0.6, twist: 0 };
+        p.arms.L = { raise: 1.9 + 0.3 * b, fwd: 0.15, wave: 0.6, twist: 0 };
+        p.look = { x: 0.1 * sway, y: 0.5 };
+        p.headNod = -0.05 * b;
+        p.smileEyes = 0.65 + 0.2 * b;
+        p.browRaise = 0.6;
+        q.jump += 0.45 * b + 0.2 * hop;
+        q.squash += 0.15 * b;
+        q.arms.R = { raise: 1.85 + 0.3 * b, fwd: 0.2, wave: 0.65, twist: 0 };
+        q.arms.L = { raise: 1.85 + 0.3 * b, fwd: 0.2, wave: 0.65, twist: 0 };
+        q.tailLift = 0.3 * b;
+        q.wings = 0.8 + 0.25 * b;
+        q.smileEyes = 0.7 + 0.15 * b;
+        q.bulbPulse += 0.4 * b;
+        break;
+      }
+      case 'twirl': {
+        // Girar sobre sí mismo con brazos extendidos
+        const spin = 0.5 * Math.sin(t * 7 + variant);
+        p.bodyTurn = 0.5 * spin;
+        p.arms.R = { raise: 1.7 + 0.3 * spin, fwd: 0.1, wave: 0.7, twist: spin };
+        p.arms.L = { raise: 1.7 - 0.3 * spin, fwd: 0.1, wave: 0.7, twist: -spin };
+        p.headTilt = 0.1 * spin;
+        p.look = { x: 0.3 * spin, y: 0.4 };
+        p.smileEyes = 0.6;
+        p.jump += 0.08 * hop;
+        q.bodyTurn = 0.55 * spin;
+        q.arms.R = { raise: 1.65 + 0.3 * spin, fwd: 0.15, wave: 0.75, twist: spin };
+        q.arms.L = { raise: 1.65 - 0.3 * spin, fwd: 0.15, wave: 0.75, twist: -spin };
+        q.headTilt = 0.08 * spin;
+        q.wings = 0.75 + 0.2 * Math.abs(spin);
+        q.smileEyes = 0.65;
+        q.jump += 0.1 * hop;
+        break;
+      }
+      case 'waddle': {
+        // Caminar balanceándose como pato
+        const w = 0.4 * Math.sin(t * 5 + variant);
+        p.lean = 0.15 * w;
+        p.bodyTurn = 0.1 * w;
+        p.arms.R = { raise: 1.2 + 0.2 * w, fwd: 0.3, wave: 0.4, twist: 0.2 * w };
+        p.arms.L = { raise: 1.2 - 0.2 * w, fwd: 0.3, wave: 0.4, twist: -0.2 * w };
+        p.headTilt = 0.05 * w;
+        p.jump += 0.05 * hop;
+        p.smileEyes = 0.55;
+        q.lean = 0.12 * w;
+        q.bodyTurn = 0.08 * w;
+        q.arms.R = { raise: 1.1 + 0.2 * w, fwd: 0.35, wave: 0.45, twist: 0.15 * w };
+        q.arms.L = { raise: 1.1 - 0.2 * w, fwd: 0.35, wave: 0.45, twist: -0.15 * w };
+        q.tailWag += 0.2 * w;
+        q.wings = 0.65 + 0.15 * Math.abs(w);
+        q.smileEyes = 0.6;
+        q.jump += 0.06 * hop;
+        break;
+      }
       default: {
         // presentación / balanceo abierto
         p.arms.R = { raise: 1.5 + 0.3 * up, fwd: 0.15, wave: 0.7, twist: 0 };
@@ -979,12 +1120,16 @@ export class Choreography {
     }
 
     /* ------------------------- bocas, cejas y congelación ------------------------- */
-    p.mouth = mouthFor(lumiE, clamp(Math.max(lumiPucker, p._pucker ?? 0), 0, 1), 0.95, 1.3, t);
+    // Palabra activa para sincronizar el viseme de la boca con la letra cantada
+    const activeWord = (lyric && lyric.kind === 'song') ? activeWordFor(t, lyric) : null;
+    const mouthTone = clamp(env, 0, 1); // intensidad del audio como tono de apertura
+
+    p.mouth = mouthFor(lumiE, clamp(Math.max(lumiPucker, p._pucker ?? 0), 0, 1), 0.95, 1.3, t, activeWord, mouthTone);
     p.smileEyes = clamp(Math.max(lumiSmileEyes, typeof p.smileEyes === 'number' ? p.smileEyes : 0), 0, 1);
     p.browRaise = clamp(p.browRaise ?? lumiBrow, 0, 1.2);
     if (lyric && lyric.kind === 'song') p.browRaise = clamp(p.browRaise + 0.25 * lumiE, 0, 1.1);
 
-    q.mouth = mouthFor(totoE, clamp(Math.max(totoPucker, q._pucker ?? 0), 0, 1), 1.0, 2.1, t);
+    q.mouth = mouthFor(totoE, clamp(Math.max(totoPucker, q._pucker ?? 0), 0, 1), 1.0, 2.1, t, activeWord, mouthTone);
     q.smileEyes = clamp(Math.max(totoSmileEyes, typeof q.smileEyes === 'number' ? q.smileEyes : 0), 0, 1);
     q.browRaise = clamp(q.browRaise ?? totoBrow, 0, 1.2);
     if (lyric && lyric.kind === 'song') q.browRaise = clamp(q.browRaise + 0.2 * totoE, 0, 1.1);
@@ -992,11 +1137,11 @@ export class Choreography {
     const lumi = blendPerf(p, FROZEN_LUMI, freeze);
     const toto = blendPerf(q, FROZEN_TOTO, freeze);
     if (freeze > 0.02) {
-      lumi.mouth = mouthFor(lumiE * (1 - freeze), 0.45 * freeze, lerp(p.mouth.smile, 0.4, freeze), 1.3, t);
+      lumi.mouth = mouthFor(lumiE * (1 - freeze), 0.45 * freeze, lerp(p.mouth.smile, 0.4, freeze), 1.3, t, activeWord, mouthTone * (1 - freeze));
       lumi.mouth.open = lerp(p.mouth.open, 0.16, freeze);
       lumi.blink = 0;
       toto.blink = 0;
-      toto.mouth = { open: 0.1 * freeze, smile: 0.55 + 0.2 * (1 - freeze), width: 0.85, pucker: 0.4 * freeze };
+      toto.mouth = { open: 0.1 * freeze, smile: 0.55 + 0.2 * (1 - freeze), width: 0.85, pucker: 0.4 * freeze, viseme: 'closed', tone: 0 };
     }
 
     return { lumi, toto, ctx: { sid, sec, beatPos, bf, pulse, sway, hop, land, env, lyric, lumiE, totoE, freeze, bellPulse, clapPulse } };

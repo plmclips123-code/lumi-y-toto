@@ -296,13 +296,15 @@ export class Lumi {
       b.rotation.z = b.userData.baseZ + side * (brow * 0.1 + browTilt * 0.22);
     }
 
-    // Mouth (lip-sync + expression)
+    // Mouth (lip-sync + expression with visemes)
     const m = s.mouth ?? { open: 0, smile: 0.85, width: 1, pucker: 0 };
     this.mouth.draw({
       open: m.open ?? 0,
       smile: m.smile ?? 0.85,
       width: m.width ?? 1,
       pucker: m.pucker ?? 0,
+      viseme: m.viseme ?? null,
+      tone: m.tone ?? 1,
     });
 
     // Arms: raise = lift sideways/up, fwd = swing forward, wave = oscillate

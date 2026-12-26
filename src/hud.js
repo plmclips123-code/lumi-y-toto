@@ -151,6 +151,10 @@ export class Hud {
     this._countGroups = this._buildCountGroups(meta);
     this._clapTimes = this.events.claps ?? [];
     this._textsReady = false;
+    // Icono animado sobre la palabra activa del subtítulo
+    this._iconWordIdx = -1;
+    this._iconT = 0;
+    this._iconWord = '';
   }
 
   _buildCountGroups(meta) {
@@ -250,6 +254,7 @@ export class Hud {
     let x = (cw - m.total) / 2;
     const baseY = 92;
     let activeIdx = -1;
+    let activeCx = baseY; // cx de la palabra activa (para el icono sobre la letra)
     for (let i = 0; i < words.length; i++) {
       if (t >= words[i].s - 0.04) activeIdx = i;
     }
@@ -268,6 +273,7 @@ export class Hud {
       if (isActive) {
         const since = clamp((t - w.s) / 0.14, 0, 1);
         pop = 1 + 0.1 * (1 - easeOutCubic(since)) + 0.05;
+        activeCx = cx;
       }
       ctx.save();
       ctx.translate(cx, baseY + (isActive ? -3 : 0));
@@ -291,7 +297,46 @@ export class Hud {
       ctx.restore();
       x += ww + space;
     }
+
+    // Icono animado sobre la palabra activa (salta de palabra en palabra)
+    if (activeIdx >= 0 && activeCx !== baseY) {
+      this._drawSubtitleIcon(ctx, activeCx, baseY - 22, t, activeIdx, this.meta.topicEmoji || '');
+    }
     tex.needsUpdate = true;
+  }
+
+  /* ---------- Icono animado sobre la palabra activa del subtítulo ---------- */
+  _drawSubtitleIcon(ctx, cx, cy, t, wordIdx, emoji) {
+    // Reiniciar animación si cambió de palabra
+    if (wordIdx !== this._iconWordIdx) {
+      this._iconWordIdx = wordIdx;
+      this._iconT = 0;
+      this._iconWord = emoji;
+    }
+    this._iconT += 0.016; // ~60 fps paso
+
+    const em = this._iconWord || '✨';
+    const jump = Math.abs(Math.sin(this._iconT * 6)) * 14; // salto vertical
+    const scale = 1 + Math.sin(this._iconT * 8) * 0.15; // respiración suave
+    const rot = Math.sin(this._iconT * 4) * 0.15; // leve inclinación
+
+    ctx.save();
+    ctx.translate(cx, cy - jump);
+    ctx.scale(scale, scale);
+    ctx.rotate(rot);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 40px sans-serif';
+    // Sombra del icono
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillText(em, 2, 2);
+    // Icono principal
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#4a1f57';
+    ctx.lineWidth = 3;
+    ctx.strokeText(em, 0, 0);
+    ctx.fillText(em, 0, 0);
+    ctx.restore();
   }
 
   _updateSubtitles(t, st) {

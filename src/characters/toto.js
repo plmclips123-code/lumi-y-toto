@@ -266,6 +266,8 @@ export class Toto {
       smile: m.smile ?? 0.9,
       width: m.width ?? 1,
       pucker: m.pucker ?? 0,
+      viseme: m.viseme ?? null,
+      tone: m.tone ?? 1,
     });
 
     // wings flap
