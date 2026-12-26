@@ -908,6 +908,7 @@ function buildSky() {
 function buildBeach() {
   const g = group('Beach');
   const dynamic = {};
+  const rnd = mulberry32(202);
   const sandMat = clay(0xf4d17f, { roughness: 0.8 });
   const ground = plane(70, 52, sandMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -8] });
   ground.receiveShadow = true;
@@ -951,6 +952,7 @@ function buildBeach() {
 function buildSpace() {
   const g = group('Space');
   const dynamic = { stars: [], planets: [] };
+  const rnd = mulberry32(303);
   const spaceMat = clay(0x0a0a2a, { roughness: 1 });
   const ground = plane(70, 52, spaceMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -20] });
   g.add(ground);
@@ -1001,6 +1003,7 @@ function buildSpace() {
 function buildCastle() {
   const g = group('Castle');
   const dynamic = {};
+  const rnd = mulberry32(404);
   const grassMat = clay(0x6fce97, { roughness: 0.8 });
   const ground = plane(70, 52, grassMat, { rot: [-PI / 2, 0, 0], pos: [0, 0, -8] });
   ground.receiveShadow = true;
