@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-26T00:29:55.557Z",
+  "updatedAt": "2026-12-26T17:20:29.054Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -120,27 +120,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-03-am": {
+      "status": "published",
+      "publishedAt": "2026-12-26T17:20:24Z",
+      "uploadedAt": "2026-12-26T17:20:27.094Z",
+      "videoId": "XA5jlWNDPis",
+      "url": "https://www.youtube.com/watch?v=XA5jlWNDPis",
+      "schedule": {
+        "date": "2027-01-03",
+        "slot": "am",
+        "slotLabel": "Mañana",
+        "slotCron": "11:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": false,
+      "thumbnailError": "HTTP 403: The authenticated user doesn't have permissions to upload and set custom video thumbnails. (el canal probablemente aún no está verificado por teléfono para miniaturas personalizadas)",
+      "title": "Gatitos en la Casita 🐱 | Lumi y Toto | Canciones Infantiles",
+      "duration": 143.879,
+      "bpm": 109.98,
+      "songTitle": "Gatitos en la Casita",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MASKY7MKDKMQNGNW980EJ6B1",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-26T17:20:29.053Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 4,
-    "costUsd": 0.016
+    "songs": 5,
+    "costUsd": 0.02
   },
   "lastRun": {
-    "at": "2026-12-26T00:29:55.557Z",
+    "at": "2026-12-26T17:20:29.054Z",
     "dryRun": false,
     "selected": [
-      "ep-02-pm"
+      "ep-03-am"
     ],
     "results": [
       {
-        "id": "ep-02-pm",
+        "id": "ep-03-am",
         "status": "published",
-        "videoId": "Vp0OtXEVg2I",
+        "videoId": "XA5jlWNDPis",
         "error": null
       }
     ],
-    "seconds": 3071.1
+    "seconds": 2041.5
   }
 }
