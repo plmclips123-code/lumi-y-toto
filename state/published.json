@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-26T21:47:58.163Z",
+  "updatedAt": "2026-12-26T23:49:19.739Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -178,27 +178,56 @@
       "attempts": 2,
       "error": null,
       "emailError": null
+    },
+    "ep-04-am": {
+      "status": "published",
+      "publishedAt": "2026-12-26T23:49:13Z",
+      "uploadedAt": "2026-12-26T23:49:16.109Z",
+      "videoId": "km3mPFEHLsM",
+      "url": "https://www.youtube.com/watch?v=km3mPFEHLsM",
+      "schedule": {
+        "date": "2027-01-04",
+        "slot": "am",
+        "slotLabel": "Mañana",
+        "slotCron": "11:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "Arrullo de Ranitas 🐸 | Lumi y Toto | Canciones Infantiles",
+      "duration": 150.799,
+      "bpm": 107.99,
+      "songTitle": "Arrullo de Ranitas",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MATA5TPTW5PGR539VDY6J7FP",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-26T23:49:19.738Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 6,
-    "costUsd": 0.024
+    "songs": 7,
+    "costUsd": 0.028
   },
   "lastRun": {
-    "at": "2026-12-26T21:47:58.163Z",
+    "at": "2026-12-26T23:49:19.739Z",
     "dryRun": false,
     "selected": [
-      "ep-03-pm"
+      "ep-04-am"
     ],
     "results": [
       {
-        "id": "ep-03-pm",
+        "id": "ep-04-am",
         "status": "published",
-        "videoId": "dngK7NR1Ch4",
+        "videoId": "km3mPFEHLsM",
         "error": null
       }
     ],
-    "seconds": 2749.4
+    "seconds": 2054.6
   }
 }
