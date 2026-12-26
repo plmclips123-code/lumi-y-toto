@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-26T17:20:29.054Z",
+  "updatedAt": "2026-12-26T20:46:13.069Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -157,19 +157,19 @@
     "costUsd": 0.02
   },
   "lastRun": {
-    "at": "2026-12-26T17:20:29.054Z",
+    "at": "2026-12-26T20:46:13.069Z",
     "dryRun": false,
     "selected": [
-      "ep-03-am"
+      "ep-02-am"
     ],
     "results": [
       {
-        "id": "ep-03-am",
-        "status": "published",
-        "videoId": "XA5jlWNDPis",
+        "id": "ep-02-am",
+        "status": "skipped",
+        "videoId": "2FAOZiK9JKI",
         "error": null
       }
     ],
-    "seconds": 2041.5
+    "seconds": 0
   }
 }
