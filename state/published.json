@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-26T20:57:59.557Z",
+  "updatedAt": "2026-12-26T21:47:58.163Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -151,19 +151,42 @@
       "emailError": null
     },
     "ep-03-pm": {
-      "status": "failed",
-      "failedAt": "2026-12-26T20:57:59.556Z",
-      "error": "Error en la página de miniatura: ReferenceError: rnd is not defined at Ux (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:100025) at Ox (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:104770) at new Jx (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:112647) at fe (http://127.0.0.1:35583/assets/thumbnail-CbBYTsim.js:1:2721)",
-      "attempts": 1
+      "status": "published",
+      "publishedAt": "2026-12-26T21:47:52Z",
+      "uploadedAt": "2026-12-26T21:47:55.306Z",
+      "videoId": "dngK7NR1Ch4",
+      "url": "https://www.youtube.com/watch?v=dngK7NR1Ch4",
+      "schedule": {
+        "date": "2027-01-03",
+        "slot": "pm",
+        "slotLabel": "Tarde",
+        "slotCron": "20:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "El Sueño de Perritos 🐶 | Lumi y Toto | Canciones Infantiles",
+      "duration": 152.239,
+      "bpm": 119.98,
+      "songTitle": "El Sueño de Perritos",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MAT2JDHQ6HHQTBXKJH8T7B00",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-26T21:47:58.162Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 2,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 5,
-    "costUsd": 0.02
+    "songs": 6,
+    "costUsd": 0.024
   },
   "lastRun": {
-    "at": "2026-12-26T20:57:59.557Z",
+    "at": "2026-12-26T21:47:58.163Z",
     "dryRun": false,
     "selected": [
       "ep-03-pm"
@@ -171,11 +194,11 @@
     "results": [
       {
         "id": "ep-03-pm",
-        "status": "failed",
-        "videoId": null,
-        "error": "Error en la página de miniatura: ReferenceError: rnd is not defined at Ux (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:100025) at Ox (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:104770) at new Jx (http://127.0.0.1:35583/assets/toto-BrdkawqY.js:3947:112647) at fe (http://127.0.0.1:35583/assets/thumbnail-CbBYTsim.js:1:2721)"
+        "status": "published",
+        "videoId": "dngK7NR1Ch4",
+        "error": null
       }
     ],
-    "seconds": 55.8
+    "seconds": 2749.4
   }
 }
