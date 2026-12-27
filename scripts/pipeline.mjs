@@ -15,8 +15,8 @@
  * Uso:
  *   node scripts/pipeline.mjs [--count 1] [--episode-id ep-01-am] [--dry-run]
  *        [--offline --song-file <wav>] [--lite] [--software] [--force-render]
- *        [--skip-render] [--skip-email] [--chunk 25] [--crf 19] [--preset veryfast]
- *        [--max-seconds N] [--no-whisper] [--model small]
+ *        [--skip-render] [--skip-email] [--chunk 15] [--crf 19] [--preset veryfast]
+ *        [--max-seconds N] [--no-whisper] [--model small] [--short-segment-seconds 20]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +28,7 @@ import {
 import { buildEpisode } from './build_episode.mjs';
 import { renderThumbnail } from './render_thumbnail.mjs';
 import { renderEpisode } from './render_episode.mjs';
+import { makeShorts } from './make_shorts.mjs';
 import { uploadVideo, setThumbnail, resolvePrivacyStatus, sanitizeMetadata } from './upload_youtube.mjs';
 import { sendUploadEmail, emailConfig } from './notify.mjs';
 
@@ -186,12 +187,30 @@ export async function runPipeline(opts = {}) {
           result.videoDuration = r.videoDuration || r.duration;
           result.renderSeconds = r.seconds;
           jobLog(workDir, `render ok bytes=${r.bytes} seconds=${r.seconds}`);
+
+        // 2.4 Generar YouTube Shorts (clips verticales para tráfico nuevo)
+        log(SCOPE, `[${id}] 4/5 generando YouTube Shorts…`);
+        try {
+          const shorts = await makeShorts({
+            episode,
+            workDir,
+            out: path.join(P.output, 'shorts'),
+            video: outMp4,
+            segmentSeconds: Number(opts.shortSegmentSeconds || 20),
+          });
+          result.shorts = shorts;
+          result.shortCount = shorts.length;
+          jobLog(workDir, `shorts ok: ${shorts.length} generados`);
+        } catch (err) {
+          log(SCOPE, `[${id}] aviso: no se pudieron generar shorts (${err?.message || err}). Continuando sin shorts.`);
+          result.shorts = [];
+          result.shortCount = 0;
         }
 
-        // 2.4 Subida a YouTube
+        // 2.5 Subida a YouTube
         const metaCheck = sanitizeMetadata({ title: episode.videoTitle, description: episode.description, tags: episode.tags });
         result.title = metaCheck.title;
-        log(SCOPE, `[${id}] 4/5 subiendo a YouTube (privacidad=${privacyStatus}${dryRun ? ', dry-run' : ''})…`);
+        log(SCOPE, `[${id}] 5/5 subiendo a YouTube (privacidad=${privacyStatus}${dryRun ? ', dry-run' : ''})…`);
         const up = await uploadVideo({
           file: outMp4, title: episode.videoTitle, description: episode.description, tags: episode.tags,
           privacyStatus, dryRun,
@@ -287,7 +306,8 @@ export async function runPipeline(opts = {}) {
         });
         log(SCOPE, `[${id}] ✓ publicado: ${up.url} · miniatura=${thumbRes.ok ? 'sí' : 'no'} · correo=${result.email} · ${result.totalSeconds}s`);
         results.push(result);
-      } catch (err) {
+      } // cierre del else (skipRender)
+    } catch (err) {
         const msg = shortErr(err);
         jobLog(workDir, `ERROR: ${msg}`);
         result.status = 'failed';
@@ -332,13 +352,14 @@ export async function runPipeline(opts = {}) {
     md.push('');
     const cell = (v) => String(v ?? '—').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim() || '—';
     if (results.length) {
-      md.push('| Episodio | Fecha | Estado | Video | Miniatura | Correo | Duración | Coste canción |');
-      md.push('|---|---|---|---|---|---|---|---|');
+      md.push('| Episodio | Fecha | Estado | Video | Miniatura | Shorts | Correo | Duración | Coste canción |');
+      md.push('|---|---|---|---|---|---|---|---|---|');
       for (const r of results) {
         const icon = r.status === 'published' ? '✅' : r.status === 'dry-run' ? '🧪' : r.status === 'failed' ? '❌' : '⏭️';
         const vid = r.videoId ? (r.url ? `[${r.videoId}](${r.url})` : r.videoId) : '—';
         const th = r.status === 'published' ? (r.thumbnailSet ? 'sí' : `no${r.thumbnailError ? ' (' + String(r.thumbnailError).slice(0, 60) + ')' : ''}`) : (r.thumbnailBytes ? `${fmtBytes(r.thumbnailBytes)}` : '—');
-        md.push(`| ${icon} ${cell(r.id)} — ${cell(String(r.title || '').slice(0, 80))} | ${cell(`${r.date || ''} ${r.slot || ''}`)} | ${cell(r.status)} | ${cell(vid)} | ${cell(th)} | ${cell(r.email || '—')} | ${cell(r.videoDuration ? fmtDuration(r.videoDuration) : r.duration ? fmtDuration(r.duration) : '—')} | ${cell(r.costUsd != null ? '$' + Number(r.costUsd).toFixed(3) : '—')} |`);
+        const sh = r.shortCount > 0 ? `${r.shortCount} shorts` : '—';
+        md.push(`| ${icon} ${cell(r.id)} — ${cell(String(r.title || '').slice(0, 80))} | ${cell(`${r.date || ''} ${r.slot || ''}`)} | ${cell(r.status)} | ${cell(vid)} | ${cell(th)} | ${cell(sh)} | ${cell(r.email || '—')} | ${cell(r.videoDuration ? fmtDuration(r.videoDuration) : r.duration ? fmtDuration(r.duration) : '—')} | ${cell(r.costUsd != null ? '$' + Number(r.costUsd).toFixed(3) : '—')} |`);
       }
       md.push('');
     } else {
@@ -386,6 +407,7 @@ if (isMain) {
     maxSeconds: args['max-seconds'],
     noWhisper: flag(args, 'no-whisper'),
     model: args.model,
+    shortSegmentSeconds: args['short-segment-seconds'],
   };
   runPipeline(opts).then((results) => {
     const failed = results.filter((r) => r.status === 'failed').length;

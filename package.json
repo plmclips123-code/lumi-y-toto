@@ -15,6 +15,7 @@
     "episode:render": "node scripts/render_episode.mjs",
     "episode:thumb": "node scripts/render_thumbnail.mjs",
     "pipeline": "node scripts/pipeline.mjs",
+    "shorts": "node scripts/make_shorts.mjs",
     "youtube:auth": "node scripts/youtube_auth.mjs",
     "youtube:release": "node scripts/youtube_release.mjs",
     "voices": "python scripts/audio/make_voices.py",
