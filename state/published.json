@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-26T23:49:19.739Z",
+  "updatedAt": "2026-12-27T18:01:05.950Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -207,27 +207,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-04-pm": {
+      "status": "published",
+      "publishedAt": "2026-12-27T18:01:00Z",
+      "uploadedAt": "2026-12-27T18:01:02.356Z",
+      "videoId": "OS8n_z973-8",
+      "url": "https://www.youtube.com/watch?v=OS8n_z973-8",
+      "schedule": {
+        "date": "2027-01-04",
+        "slot": "pm",
+        "slotLabel": "Tarde",
+        "slotCron": "20:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "Fiesta con Abejitas 🐝 | Lumi y Toto | Canciones Infantiles",
+      "duration": 142.679,
+      "bpm": 74.01,
+      "songTitle": "Fiesta con Abejitas",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MAW81AKA2C2V78BBCZW4NZES",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-27T18:01:05.949Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 7,
-    "costUsd": 0.028
+    "songs": 8,
+    "costUsd": 0.032
   },
   "lastRun": {
-    "at": "2026-12-26T23:49:19.739Z",
+    "at": "2026-12-27T18:01:05.950Z",
     "dryRun": false,
     "selected": [
-      "ep-04-am"
+      "ep-04-pm"
     ],
     "results": [
       {
-        "id": "ep-04-am",
+        "id": "ep-04-pm",
         "status": "published",
-        "videoId": "km3mPFEHLsM",
+        "videoId": "OS8n_z973-8",
         "error": null
       }
     ],
-    "seconds": 2054.6
+    "seconds": 2697
   }
 }
