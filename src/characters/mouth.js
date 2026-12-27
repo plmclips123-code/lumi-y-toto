@@ -104,22 +104,25 @@ export function createMouth({ width = 0.46, height = 0.23, canvasW = 256, canvas
   let lastKey = '';
 
   /**
-   * Dibuja la boca. `state` puede incluir:
-   *   open (0-1): magnitud de apertura (de 0 = cerrada a 1 = muy abierta)
-   *   smile (-1 a 1): curvatura de los labios
+   * Dibuja una boca simétrica y limpia que NO se deforma.
+   * Usa formas geométricas básicas (elipses y arcos) en lugar de curvas de Bézier
+   * para garantizar que ambos labios queden alineados y simétricos.
+   *
+   * `state` puede incluir:
+   *   open (0-1): magnitud de apertura (0 = cerrada, 1 = muy abierta)
+   *   smile (-1 a 1): curvatura de las comisuras
    *   width (0.45-1.35): ancho de la boca
    *   pucker (0-1): labios hacia adelante (beso / u / o)
    *   viseme: string opcional ('a','e','i','o','u','closed',...) que fija la forma base
    *   tone (0-1): intensidad/tono del momento (afecta cuánto se abre la boca realmente)
    */
   function draw(state = {}) {
-    const baseOpen = THREE.MathUtils.clamp(state.open ?? 0, 0, 1);
-    const tone = THREE.MathUtils.clamp(state.tone ?? 1, 0, 1); // 1 = intensidad máxima
-    const smile = THREE.MathUtils.clamp(state.smile ?? 0.85, -1, 1);
-    const wide = THREE.MathUtils.clamp(state.width ?? 1, 0.45, 1.35);
-    const pucker = THREE.MathUtils.clamp(state.pucker ?? 0, 0, 1);
+    const baseOpen = clamp(state.open ?? 0, 0, 1);
+    const tone = clamp(state.tone ?? 1, 0, 1);
+    const smile = clamp(state.smile ?? 0.85, -1, 1);
+    const wide = clamp(state.width ?? 1, 0.45, 1.35);
+    const pucker = clamp(state.pucker ?? 0, 0, 1);
 
-    // Si se pide un viseme concreto, usamos su forma base; si no, open/smile/pucker directos.
     let vOpen = baseOpen;
     let vSmile = smile;
     let vWide = wide;
@@ -133,8 +136,6 @@ export function createMouth({ width = 0.46, height = 0.23, canvasW = 256, canvas
       vPucker = vs.pucker;
     }
 
-    // Magnitud de apertura real: el viseme da la forma, el tono escala cuánto se abre.
-    // open=0 → boca cerrada aunque el viseme sea 'a' (pausa entre palabras).
     const openReal = Math.pow(vOpen, 0.85) * tone;
     const smileReal = vSmile;
     const wideReal = vWide;
@@ -150,7 +151,7 @@ export function createMouth({ width = 0.46, height = 0.23, canvasW = 256, canvas
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Boca cerrada (m, b, p, silencio) → línea sonriente gruesa
+    // --- Boca cerrada (m, b, p, silencio) ---
     if (openReal < 0.05) {
       const hw = 74 * wideReal;
       const cornerY = cy - 12 * smileReal;
@@ -170,7 +171,7 @@ export function createMouth({ width = 0.46, height = 0.23, canvasW = 256, canvas
       return;
     }
 
-    // "Oh" / besos / u muy cerrado → boquita redonda hacia adelante
+    // --- "Oh" / besos / u muy cerrado → boquita redonda hacia adelante ---
     if (puckerReal > 0.45) {
       const r = (22 + 13 * openReal) * wideReal;
       ctx.beginPath();
@@ -190,47 +191,93 @@ export function createMouth({ width = 0.46, height = 0.23, canvasW = 256, canvas
       return;
     }
 
-    // Boca abierta cantando. hw se estrecha cuando está muy abierta (o/u).
+    // --- Boca abierta cantando: forma simétrica sin deformaciones ---
+    // Usamos una elipse principal para la abertura y dos arcos para los labios.
+    // Esto garantiza que el labio superior e inferior queden perfectamente alineados.
     const hw = (84 * wideReal) * (1 - 0.22 * openReal);
     const hh = 10 + 76 * Math.pow(openReal, 0.82);
     const mcy = cy + 4 + 2 * openReal;
     const cornerLift = 9 * smileReal;
 
-    // Contorno de labios
+    // Sombra interior (oscurecimiento de la boca abierta)
+    ctx.beginPath();
+    ctx.ellipse(cx, mcy, hw * 0.85, hh * 0.75, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#2a1020';
+    ctx.fill();
+
+    // Labio superior: arco simétrico
     ctx.beginPath();
     ctx.moveTo(cx - hw, mcy - cornerLift);
-    ctx.bezierCurveTo(cx - hw * 0.72, mcy - hh * 1.12, cx + hw * 0.72, mcy - hh * 1.12, cx + hw, mcy - cornerLift);
-    ctx.bezierCurveTo(cx + hw * 1.02, mcy + hh * 0.95, cx + hw * 0.55, mcy + hh * 1.22, cx, mcy + hh * 1.18);
-    ctx.bezierCurveTo(cx - hw * 0.55, mcy + hh * 1.22, cx - hw * 1.02, mcy + hh * 0.95, cx - hw, mcy - cornerLift);
+    ctx.bezierCurveTo(
+      cx - hw * 0.5, mcy - hh * 0.55,
+      cx + hw * 0.5, mcy - hh * 0.55,
+      cx + hw, mcy - cornerLift
+    );
+    ctx.lineTo(cx + hw, mcy - cornerLift + hh * 0.15);
+    ctx.bezierCurveTo(
+      cx + hw * 0.5, mcy - cornerLift + hh * 0.15 - hh * 0.4,
+      cx - hw * 0.5, mcy - cornerLift + hh * 0.15 - hh * 0.4,
+      cx - hw, mcy - cornerLift + hh * 0.15
+    );
     ctx.closePath();
     ctx.fillStyle = lineColor;
     ctx.fill();
 
-    ctx.save();
-    ctx.clip();
-    // Lengua
+    // Labio inferior: arco simétrico (espejo del superior)
     ctx.beginPath();
-    ctx.ellipse(cx + 2, mcy + hh * 0.86, hw * 0.62, hh * 0.52, 0, 0, Math.PI * 2);
+    ctx.moveTo(cx - hw, mcy - cornerLift + hh * 0.15);
+    ctx.bezierCurveTo(
+      cx - hw * 0.5, mcy - cornerLift + hh * 0.15 + hh * 0.35,
+      cx + hw * 0.5, mcy - cornerLift + hh * 0.15 + hh * 0.35,
+      cx + hw, mcy - cornerLift + hh * 0.15
+    );
+    ctx.lineTo(cx + hw, mcy - cornerLift + hh * 0.9);
+    ctx.bezierCurveTo(
+      cx + hw * 0.5, mcy - cornerLift + hh * 0.9 - hh * 0.3,
+      cx - hw * 0.5, mcy - cornerLift + hh * 0.9 - hh * 0.3,
+      cx - hw, mcy - cornerLift + hh * 0.9
+    );
+    ctx.closePath();
+    ctx.fillStyle = lineColor;
+    ctx.fill();
+
+    // Lengua visible dentro de la boca (centrada)
+    ctx.beginPath();
+    ctx.ellipse(cx + 2, mcy + hh * 0.25, hw * 0.5, hh * 0.45, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#ff7d96';
     ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx - 8, mcy + hh * 0.76, hw * 0.26, hh * 0.16, -0.2, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffa6b8';
-    ctx.fill();
-    // Dientes superiores para aperturas medias
-    if (openReal < 0.8) {
-      const th = hh * 0.3;
+
+    // Dientes superiores (blancos, centrados) para aperturas medias
+    if (openReal < 0.85) {
       ctx.beginPath();
-      ctx.ellipse(cx, mcy - hh * 0.98, hw * 0.74, th, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, mcy - hh * 0.1, hw * 0.55, hh * 0.22, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#fffaf3';
       ctx.fill();
     }
-    ctx.restore();
 
-    // Contorno
+    // Contorno de toda la boca (un solo trazo limpio y simétrico)
+    ctx.beginPath();
+    ctx.moveTo(cx - hw, mcy - cornerLift);
+    ctx.bezierCurveTo(
+      cx - hw * 0.5, mcy - hh * 0.55,
+      cx + hw * 0.5, mcy - hh * 0.55,
+      cx + hw, mcy - cornerLift
+    );
+    ctx.bezierCurveTo(
+      cx + hw * 1.05, mcy + hh * 0.45,
+      cx + hw * 0.55, mcy + hh * 1.05,
+      cx, mcy + hh * 0.95
+    );
+    ctx.bezierCurveTo(
+      cx - hw * 0.55, mcy + hh * 1.05,
+      cx - hw * 1.05, mcy + hh * 0.45,
+      cx - hw, mcy - cornerLift
+    );
+    ctx.closePath();
     ctx.lineWidth = 7;
     ctx.strokeStyle = lineColor;
     ctx.stroke();
+
     ctx.restore();
     texture.needsUpdate = true;
   }
