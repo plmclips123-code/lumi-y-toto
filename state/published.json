@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-27T18:01:05.950Z",
+  "updatedAt": "2026-12-27T23:59:57.319Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -236,27 +236,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-05-am": {
+      "status": "published",
+      "publishedAt": "2026-12-27T23:59:49Z",
+      "uploadedAt": "2026-12-27T23:59:54.392Z",
+      "videoId": "oe2Gknyktd0",
+      "url": "https://www.youtube.com/watch?v=oe2Gknyktd0",
+      "schedule": {
+        "date": "2027-01-05",
+        "slot": "am",
+        "slotLabel": "Mañana",
+        "slotCron": "11:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "El Cuento de Mariposas 🦋 | Lumi y Toto | Canciones Infantiles",
+      "duration": 144.199,
+      "bpm": 80,
+      "songTitle": "El Cuento de Mariposas",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MAWX42PHD3GNHGK697XGT6XF",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-27T23:59:57.318Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 8,
-    "costUsd": 0.032
+    "songs": 9,
+    "costUsd": 0.036
   },
   "lastRun": {
-    "at": "2026-12-27T18:01:05.950Z",
+    "at": "2026-12-27T23:59:57.319Z",
     "dryRun": false,
     "selected": [
-      "ep-04-pm"
+      "ep-05-am"
     ],
     "results": [
       {
-        "id": "ep-04-pm",
+        "id": "ep-05-am",
         "status": "published",
-        "videoId": "OS8n_z973-8",
+        "videoId": "oe2Gknyktd0",
         "error": null
       }
     ],
-    "seconds": 2697
+    "seconds": 2118
   }
 }
