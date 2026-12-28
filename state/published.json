@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-27T23:59:57.319Z",
+  "updatedAt": "2026-12-28T21:47:14.051Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -265,27 +265,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-05-pm": {
+      "status": "published",
+      "publishedAt": "2026-12-28T21:47:07Z",
+      "uploadedAt": "2026-12-28T21:47:09.611Z",
+      "videoId": "UGj-LKwTLzE",
+      "url": "https://www.youtube.com/watch?v=UGj-LKwTLzE",
+      "schedule": {
+        "date": "2027-01-05",
+        "slot": "pm",
+        "slotLabel": "Tarde",
+        "slotCron": "20:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "Delfines en el Mar Azul 🐬 | Lumi y Toto | Canciones Infantiles",
+      "duration": 150.559,
+      "bpm": 118.02,
+      "songTitle": "Delfines en el Mar Azul",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MAZ8DSAFX2Y79A2SFFBZ8F4Q",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-28T21:47:14.050Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 9,
-    "costUsd": 0.036
+    "songs": 10,
+    "costUsd": 0.04
   },
   "lastRun": {
-    "at": "2026-12-27T23:59:57.319Z",
+    "at": "2026-12-28T21:47:14.051Z",
     "dryRun": false,
     "selected": [
-      "ep-05-am"
+      "ep-05-pm"
     ],
     "results": [
       {
-        "id": "ep-05-am",
+        "id": "ep-05-pm",
         "status": "published",
-        "videoId": "oe2Gknyktd0",
+        "videoId": "UGj-LKwTLzE",
         "error": null
       }
     ],
-    "seconds": 2118
+    "seconds": 1593.4
   }
 }
