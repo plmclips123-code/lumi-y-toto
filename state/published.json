@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-28T21:47:14.051Z",
+  "updatedAt": "2026-12-29T03:15:05.245Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -294,27 +294,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-06-am": {
+      "status": "published",
+      "publishedAt": "2026-12-29T03:14:57Z",
+      "uploadedAt": "2026-12-29T03:15:00.809Z",
+      "videoId": "l52tvzZfxw0",
+      "url": "https://www.youtube.com/watch?v=l52tvzZfxw0",
+      "schedule": {
+        "date": "2027-01-06",
+        "slot": "am",
+        "slotLabel": "Mañana",
+        "slotCron": "11:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "El Baile de Ballenas 🐳 | Lumi y Toto | Canciones Infantiles",
+      "duration": 144.839,
+      "bpm": 119.98,
+      "songTitle": "El Baile de Ballenas",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MAZTXBWDJZJ05XWDHKW3DMSD",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-29T03:15:05.245Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 10,
-    "costUsd": 0.04
+    "songs": 11,
+    "costUsd": 0.044
   },
   "lastRun": {
-    "at": "2026-12-28T21:47:14.051Z",
+    "at": "2026-12-29T03:15:05.245Z",
     "dryRun": false,
     "selected": [
-      "ep-05-pm"
+      "ep-06-am"
     ],
     "results": [
       {
-        "id": "ep-05-pm",
+        "id": "ep-06-am",
         "status": "published",
-        "videoId": "UGj-LKwTLzE",
+        "videoId": "l52tvzZfxw0",
         "error": null
       }
     ],
-    "seconds": 1593.4
+    "seconds": 1879.4
   }
 }
