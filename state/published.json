@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-30T01:44:02.910Z",
+  "updatedAt": "2026-12-30T20:35:46.004Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -381,27 +381,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-07-pm": {
+      "status": "published",
+      "publishedAt": "2026-12-30T20:35:40Z",
+      "uploadedAt": "2026-12-30T20:35:42.814Z",
+      "videoId": "Ftt-TJzfOBw",
+      "url": "https://www.youtube.com/watch?v=Ftt-TJzfOBw",
+      "schedule": {
+        "date": "2027-01-07",
+        "slot": "pm",
+        "slotLabel": "Tarde",
+        "slotCron": "20:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "Elefantes y la Amistad 🐘 | Lumi y Toto | Canciones Infantiles",
+      "duration": 151.319,
+      "bpm": 108.98,
+      "songTitle": "Elefantes y la Amistad",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MB48D38R6445FTKMJ2SFE1T2",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-30T20:35:46.003Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 13,
-    "costUsd": 0.052
+    "songs": 14,
+    "costUsd": 0.056
   },
   "lastRun": {
-    "at": "2026-12-30T01:44:02.910Z",
+    "at": "2026-12-30T20:35:46.004Z",
     "dryRun": false,
     "selected": [
-      "ep-07-am"
+      "ep-07-pm"
     ],
     "results": [
       {
-        "id": "ep-07-am",
+        "id": "ep-07-pm",
         "status": "published",
-        "videoId": "-ndo0CU5WXE",
+        "videoId": "Ftt-TJzfOBw",
         "error": null
       }
     ],
-    "seconds": 2551.3
+    "seconds": 2355.8
   }
 }
