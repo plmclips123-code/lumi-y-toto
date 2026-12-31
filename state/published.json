@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2026-12-30T20:35:46.004Z",
+  "updatedAt": "2026-12-31T01:32:32.467Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -410,27 +410,56 @@
       "attempts": 1,
       "error": null,
       "emailError": null
+    },
+    "ep-08-am": {
+      "status": "published",
+      "publishedAt": "2026-12-31T01:32:25Z",
+      "uploadedAt": "2026-12-31T01:32:28.694Z",
+      "videoId": "0TioW2ijf50",
+      "url": "https://www.youtube.com/watch?v=0TioW2ijf50",
+      "schedule": {
+        "date": "2027-01-08",
+        "slot": "am",
+        "slotLabel": "Mañana",
+        "slotCron": "11:00 UTC"
+      },
+      "privacyStatus": "public",
+      "thumbnailSet": true,
+      "thumbnailError": null,
+      "title": "El Sueño de Tortugas 🐢 | Lumi y Toto | Canciones Infantiles",
+      "duration": 149.519,
+      "bpm": 119.39,
+      "songTitle": "El Sueño de Tortugas",
+      "songProvider": "bluemetal",
+      "generationId": "gen_01MB4RZVZRXSEJ2W7JFWFWCFG5",
+      "costUsd": 0.004,
+      "emailedAt": "2026-12-31T01:32:32.466Z",
+      "emailStatus": "sent",
+      "emailAttempts": 0,
+      "attempts": 1,
+      "error": null,
+      "emailError": null
     }
   },
   "pendingEmails": [],
   "totals": {
-    "songs": 14,
-    "costUsd": 0.056
+    "songs": 15,
+    "costUsd": 0.06
   },
   "lastRun": {
-    "at": "2026-12-30T20:35:46.004Z",
+    "at": "2026-12-31T01:32:32.467Z",
     "dryRun": false,
     "selected": [
-      "ep-07-pm"
+      "ep-08-am"
     ],
     "results": [
       {
-        "id": "ep-07-pm",
+        "id": "ep-08-am",
         "status": "published",
-        "videoId": "Ftt-TJzfOBw",
+        "videoId": "0TioW2ijf50",
         "error": null
       }
     ],
-    "seconds": 2355.8
+    "seconds": 2769.6
   }
 }
