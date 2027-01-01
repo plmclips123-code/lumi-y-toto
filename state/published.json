@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2027-01-01T01:37:46.978Z",
+  "updatedAt": "2027-01-01T19:17:05.055Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -471,9 +471,9 @@
     },
     "ep-09-am": {
       "status": "failed",
-      "failedAt": "2027-01-01T01:37:46.977Z",
+      "failedAt": "2027-01-01T19:17:05.054Z",
       "error": "No se pudo renovar el token de YouTube (invalid_grant: Token has been expired or revoked.). El refresh token caducó o fue revocado: si la app OAuth estaba en modo \"Prueba\", los tokens vencen a los 7 días. Publica la app OAuth en \"Producción\" y vuelve a ejecutar scripts/youtube_auth.mjs.",
-      "attempts": 1
+      "attempts": 2
     }
   },
   "pendingEmails": [],
@@ -482,7 +482,7 @@
     "costUsd": 0.064
   },
   "lastRun": {
-    "at": "2027-01-01T01:37:46.978Z",
+    "at": "2027-01-01T19:17:05.055Z",
     "dryRun": false,
     "selected": [
       "ep-09-am"
@@ -495,6 +495,6 @@
         "error": "No se pudo renovar el token de YouTube (invalid_grant: Token has been expired or revoked.). El refresh token caducó o fue revocado: si la app OAuth estaba en modo \"Prueba\", los tokens vencen a los 7 días. Publica la app OAuth en \"Producción\" y vuelve a ejecutar scripts/youtube_auth.mjs."
       }
     ],
-    "seconds": 2102.4
+    "seconds": 2073.4
   }
 }
