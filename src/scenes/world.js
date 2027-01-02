@@ -44,36 +44,38 @@ export class World {
     this.renderer = renderer;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(35, WIDTH / HEIGHT, 0.1, 140);
-    this.camera.position.set(0, 2.0, 7.4);
-    this.camera.lookAt(0, 1.5, 0);
+    this.camera = new THREE.PerspectiveCamera(opts.cameraFov ?? 35, WIDTH / HEIGHT, 0.1, 140);
+    if (opts.cameraPos) this.camera.position.set(...opts.cameraPos);
+    else this.camera.position.set(0, 2.0, 7.4);
+    if (opts.cameraLook) this.camera.lookAt(...opts.cameraLook);
+    else this.camera.lookAt(0, 1.5, 0);
 
     // --- Lights (shared, re-tinted per environment + theme) ---
     this.hemi = new THREE.HemisphereLight(0xe4f6ff, 0xffe1c8, 1.15);
     this.scene.add(this.hemi);
 
-    this.dir = new THREE.DirectionalLight(0xfff1d8, 2.5);
-    this.dir.position.set(-4.2, 8.5, 6.5);
+    this.dir = new THREE.DirectionalLight(0xfff1d8, 3.2);
+    this.dir.position.set(-4.2, 9.5, 7.5);
     this.dir.target.position.set(0, 1.1, 0);
     this.dir.castShadow = !this.lite;
     this.dir.shadow.mapSize.set(this.lite ? 512 : 2048, this.lite ? 512 : 2048);
     this.dir.shadow.camera.near = 0.8;
     this.dir.shadow.camera.far = 32;
-    this.dir.shadow.camera.left = -7.5;
-    this.dir.shadow.camera.right = 7.5;
+    this.dir.shadow.camera.left = -8;
+    this.dir.shadow.camera.right = 8;
     this.dir.shadow.camera.top = 8;
     this.dir.shadow.camera.bottom = -6;
-    this.dir.shadow.bias = -0.0006;
-    this.dir.shadow.normalBias = 0.035;
-    this.dir.shadow.radius = 3;
+    this.dir.shadow.bias = -0.0005;
+    this.dir.shadow.normalBias = 0.025;
+    this.dir.shadow.radius = 2;
     this.scene.add(this.dir);
     this.scene.add(this.dir.target);
 
-    this.fill = new THREE.DirectionalLight(0xffd7e6, 0.55);
-    this.fill.position.set(4, 4, 6);
+    this.fill = new THREE.DirectionalLight(0xffd7e6, 0.9);
+    this.fill.position.set(5, 5, 7);
     this.scene.add(this.fill);
 
-    this.point = new THREE.PointLight(0xffd8a6, 0, 16, 1.6);
+    this.point = new THREE.PointLight(0xffd8a6, 1.2, 20, 1.8);
     this.scene.add(this.point);
 
     // --- Environments ---
