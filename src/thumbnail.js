@@ -539,13 +539,3 @@ function bigColor(theme) {
 function smallColor(theme) {
   return hexOf(theme.bubbles[1], '#ffb02e');
 }
-
-function fitFont(ctx, text, weight, family, maxW, start, min, step = 4) {
-  let s = start;
-  for (;;) {
-    ctx.font = `${weight} ${s}px ${family}`;
-    if (s <= min || ctx.measureText(text).width <= maxW) break;
-    s -= step;
-  }
-  return s;
-}

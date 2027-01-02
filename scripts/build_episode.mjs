@@ -31,6 +31,9 @@ export function buildThumbMeta(episode) {
     title: episode.songTitle,
     eyebrow: th.eyebrow || 'CANCIÓN INFANTIL ORIGINAL',
     seed: episode.seed,
+    topic: episode.topic ?? '',
+    topicTag: episode.topicTag ?? '',
+    topicEmoji: episode.topicEmoji ?? '',
     theme: { ...(episode.palette ?? {}), decor: episode.decor, mood: episode.mood },
     thumbnail: th,
   };
