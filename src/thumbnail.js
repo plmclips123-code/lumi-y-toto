@@ -312,9 +312,10 @@ async function boot() {
     decor: 1.2,
     colorBubbles: [],
   };
-  world.update(t, state);
-  lumi.update(t, lp);
-  toto.update(t, tp);
+  const thumbT = 1.5;
+  world.update(thumbT, state);
+  lumi.update(thumbT, lp);
+  toto.update(thumbT, tp);
   world.render(null);
 
   // ---------------- Rótulo 2D variado ----------------

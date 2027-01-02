@@ -323,7 +323,7 @@ export async function runPipeline(opts = {}) {
         }
         fatal = err;
         log(SCOPE, `[${id}] ✗ falló: ${msg}`);
-        break; // no seguir con más episodios si uno falla
+        // no romper el pipeline: seguir con el siguiente episodio
       }
     }
   } finally {
@@ -376,7 +376,9 @@ export async function runPipeline(opts = {}) {
     console.log(md.join('\n'));
   }
 
-  if (fatal) throw fatal;
+  // Solo lanzar error si NINGÚN episodio se publicó (para que el workflow falle y se vea claro)
+  const publishedCount = results.filter((r) => r.status === 'published').length;
+  if (fatal && publishedCount === 0) throw fatal;
   return results;
 }
 
