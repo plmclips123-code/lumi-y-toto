@@ -364,13 +364,13 @@ async function boot() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(42, 14, 58, 0.25)';
-  ctx.fillText(themeEmoji, 4, 4);
+  ctx.fillText(topicEmoji, 4, 4);
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#3a1750';
   ctx.lineWidth = 5;
-  ctx.strokeText(themeEmoji, 0, 0);
+  ctx.strokeText(topicEmoji, 0, 0);
   ctx.fillStyle = themeEl.color;
-  ctx.fillText(themeEmoji, 0, 0);
+  ctx.fillText(topicEmoji, 0, 0);
   ctx.restore();
 
   // Resplandor cálido inferior para separar a los personajes del fondo
