@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2027-01-02T01:02:49.400Z",
+  "updatedAt": "2027-01-02T17:16:09.222Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -471,9 +471,9 @@
     },
     "ep-09-am": {
       "status": "failed",
-      "failedAt": "2027-01-02T01:02:49.399Z",
-      "error": "Error en la página de miniatura: ReferenceError: t is not defined at So (http://127.0.0.1:43403/assets/thumbnail-DR6kIfqo.js:1:9348)",
-      "attempts": 3
+      "failedAt": "2027-01-02T17:16:09.221Z",
+      "error": "Error en la página de miniatura: ReferenceError: t is not defined at So (http://127.0.0.1:34789/assets/thumbnail-Dofn7-KO.js:1:9353)",
+      "attempts": 4
     }
   },
   "pendingEmails": [],
@@ -482,7 +482,7 @@
     "costUsd": 0.064
   },
   "lastRun": {
-    "at": "2027-01-02T01:02:49.399Z",
+    "at": "2027-01-02T17:16:09.222Z",
     "dryRun": false,
     "selected": [
       "ep-09-am"
@@ -492,9 +492,9 @@
         "id": "ep-09-am",
         "status": "failed",
         "videoId": null,
-        "error": "Error en la página de miniatura: ReferenceError: t is not defined at So (http://127.0.0.1:43403/assets/thumbnail-DR6kIfqo.js:1:9348)"
+        "error": "Error en la página de miniatura: ReferenceError: t is not defined at So (http://127.0.0.1:34789/assets/thumbnail-Dofn7-KO.js:1:9353)"
       }
     ],
-    "seconds": 130
+    "seconds": 47.8
   }
 }
