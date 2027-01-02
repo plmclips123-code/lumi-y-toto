@@ -4,6 +4,7 @@ import { Timeline } from './timeline.js';
 import { AudioEngine } from './audio.js';
 import { Lumi } from './characters/lumi.js';
 import { Toto } from './characters/toto.js';
+import { Tortuga } from './characters/tortuga.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -79,6 +80,13 @@ async function boot() {
   const toto = new Toto();
   world.scene.add(lumi.root, toto.root);
 
+  // Tortuga aparece solo en episodios de tortugas
+  let tortuga = null;
+  if (meta.topic === 'tortuga') {
+    tortuga = new Tortuga();
+    world.scene.add(tortuga.root);
+  }
+
   const hud = new Hud(meta);
   await hud.prepare();
   const timeline = new Timeline(meta);
@@ -90,6 +98,7 @@ async function boot() {
     world.update(t, st);
     lumi.update(t, st.lumi);
     toto.update(t, st.toto);
+    if (tortuga) tortuga.update(t, st.tortuga ?? {});
     hud.update(t, st);
     world.render(hud);
     return st;
@@ -126,7 +135,7 @@ async function boot() {
   };
 
   if (RENDER_MODE) {
-    window.__app = { meta, timeline, world, lumi, toto, hud, renderAt };
+    window.__app = { meta, timeline, world, lumi, toto, tortuga, hud, renderAt };
     window.__renderReady = true;
     return;
   }
