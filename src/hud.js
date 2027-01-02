@@ -195,25 +195,25 @@ export class Hud {
     const sp = SPEAKER[line.who] ?? SPEAKER.both;
     const isSpeech = line.kind === 'speech';
 
-    // Panel
+    // Panel (más compacto para no tapar la acción)
     ctx.save();
     ctx.shadowColor = 'rgba(40, 14, 56, 0.35)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 8;
-    rr(ctx, 26, 20, cw - 52, 128, 62);
-    const grad = ctx.createLinearGradient(0, 20, 0, 148);
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    rr(ctx, 20, 18, cw - 40, 108, 58);
+    const grad = ctx.createLinearGradient(0, 18, 0, 126);
     if (isSpeech) {
-      grad.addColorStop(0, 'rgba(64, 26, 84, 0.84)');
-      grad.addColorStop(1, 'rgba(46, 18, 66, 0.88)');
+      grad.addColorStop(0, 'rgba(64, 26, 84, 0.86)');
+      grad.addColorStop(1, 'rgba(46, 18, 66, 0.90)');
     } else {
-      grad.addColorStop(0, 'rgba(64, 26, 84, 0.80)');
-      grad.addColorStop(1, 'rgba(92, 36, 112, 0.84)');
+      grad.addColorStop(0, 'rgba(64, 26, 84, 0.84)');
+      grad.addColorStop(1, 'rgba(92, 36, 112, 0.86)');
     }
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.restore();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
     ctx.stroke();
 
     // Chip de quién habla / canta
@@ -222,7 +222,7 @@ export class Hud {
     const tw = ctx.measureText(chipText).width;
     const chipW = tw + 44;
     const chipX = 74;
-    const chipY = 2;
+    const chipY = 4;
     rr(ctx, chipX, chipY, chipW, 40, 20);
     ctx.fillStyle = sp.color;
     ctx.fill();
@@ -252,7 +252,7 @@ export class Hud {
     }
 
     let x = (cw - m.total) / 2;
-    const baseY = 92;
+    const baseY = 72;
     let activeIdx = -1;
     let activeCx = baseY; // cx de la palabra activa (para el icono sobre la letra)
     for (let i = 0; i < words.length; i++) {
@@ -281,12 +281,12 @@ export class Hud {
       ctx.font = fontOf(font);
 
       if (isActive) {
-        ctx.lineWidth = Math.max(7, font * 0.14);
+        ctx.lineWidth = Math.max(8, font * 0.16);
         ctx.strokeStyle = '#4a1f57';
         ctx.strokeText(w.t, -ww / 2, 0);
-        ctx.fillStyle = '#ffe066';
-        ctx.shadowColor = 'rgba(255, 224, 102, 0.75)';
-        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#fff176';
+        ctx.shadowColor = 'rgba(255, 224, 102, 0.9)';
+        ctx.shadowBlur = 18;
         ctx.fillText(w.t, -ww / 2, 0);
         ctx.shadowBlur = 0;
       } else {
@@ -977,29 +977,8 @@ export class Hud {
       ctx.fill();
     }
 
-    // insignias (animadas con leve pulsación)
-    const badges = ['Canción original', 'Voz y música con IA', 'Hecho con Three.js'];
-    ctx.font = '700 24px Nunito, Fredoka, sans-serif';
-    const bw = badges.map((b) => ctx.measureText(b).width + 44);
-    const gap = 16;
-    const totalB = bw.reduce((a, b) => a + b, 0) + gap * (badges.length - 1);
-    let bx = (W - totalB) / 2;
-    const by = 408 + Math.sin(t * 3) * 2;
-    badges.forEach((b, i) => {
-      const badgePop = 1 + Math.sin(t * 5 + i * 2) * 0.03;
-      ctx.save();
-      ctx.translate(bx + bw[i] / 2, by + 24);
-      ctx.scale(badgePop, badgePop);
-      rr(ctx, -bw[i] / 2, -23, bw[i], 46, 23);
-      ctx.fillStyle = [mixHex(pal.bubbles[0] ?? '#ff6f91', '#ffffff', 0.78), mixHex(pal.bubbles[2] ?? '#26b6ad', '#ffffff', 0.8), mixHex(pal.bubbles[4] ?? '#b99cf6', '#ffffff', 0.78)][i % 3];
-      ctx.fill();
-      ctx.fillStyle = '#4a1f57';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(b, 0, 0);
-      ctx.restore();
-      bx += bw[i] + gap;
-    });
+    // insignias (eliminadas: créditos técnicos se mueven a la descripción del video)
+    // Se deja solo espacio limpio con burbujas decorativas para no saturar el cierre
     tex.needsUpdate = true;
   }
 
