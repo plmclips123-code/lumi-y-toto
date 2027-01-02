@@ -218,10 +218,30 @@ export class World {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
     }
+
+    // Variedad de encuadre por sección (planos generales, medios, contraplanos)
+    const sid = s.ctx?.sid;
+    const camOffX = (() => {
+      switch (sid) {
+        case 'verse1': return 0.5;   // plano medio ligeramente a la derecha
+        case 'verse2': return -0.6;  // plano medio a la izquierda
+        case 'bridge': return 0.0;   // plano general centrado
+        case 'chorus3': return 0.3;  // primer plano cercano
+        case 'outro': return -0.4;   // plano medio izquierdo
+        default: return 0.0;
+      }
+    })();
+    const camOffZ = (() => {
+      switch (sid) {
+        case 'chorus3': return -0.8; // más cerca en el coro final
+        case 'bridge': return 0.4;   // un poco más lejos en el puente
+        default: return 0.0;
+      }
+    })();
     const shakeX = (s.shake ?? 0) * Math.sin(t * 53.0);
     const shakeY = (s.shake ?? 0) * Math.cos(t * 47.0);
-    this.camera.position.set(cam.pos[0] + shakeX, cam.pos[1] + shakeY, cam.pos[2] + (cam.zoom ?? 0));
-    this._tmpLook.set(cam.look[0] + shakeX * 1.2, cam.look[1] + shakeY * 1.2, cam.look[2] ?? 0);
+    this.camera.position.set(cam.pos[0] + camOffX + shakeX, cam.pos[1] + shakeY, cam.pos[2] + camOffZ + (cam.zoom ?? 0));
+    this._tmpLook.set(cam.look[0] + camOffX * 0.5 + shakeX * 1.2, cam.look[1] + shakeY * 1.2, cam.look[2] ?? 0);
     this.camera.lookAt(this._tmpLook);
     if (cam.roll) this.camera.rotation.z += cam.roll + Math.sin(t * 0.7) * 0.006;
 
