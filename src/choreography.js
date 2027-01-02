@@ -791,6 +791,14 @@ export class Choreography {
     const hopAmp = sid === 'chorus3' ? 0.3 : sid === 'chorus2' ? 0.27 : sid === 'chorus1' ? 0.24 : sid === 'bridge' ? 0.08 : sid === 'verse2' ? 0.11 : sid === 'verse1' ? 0.07 : sid === 'outro' ? 0.08 : 0.06;
     const introLen = Math.max(0.1, sec.end - sec.start);
 
+    // -------------------- Micro-eventos cada 8-12s (impacto en retención) --------------------
+    const microCycle = 10; // segundos entre micro-eventos
+    const microPhase = (t % microCycle) / microCycle; // 0 a 1
+    const microPulse = microPhase < 0.15 ? Math.sin((microPhase / 0.15) * Math.PI) : 0; // pico corto al inicio del ciclo
+    const microJump = microPulse * 0.25;
+    const microArms = microPulse * 1.5;
+    const microSurprise = microPulse * 0.5; // ojos más abiertos, sonrisa más amplia
+
     /* ================================ LUMI ================================ */
     const p = basePerf();
     p.rootYaw = 0.05;
@@ -811,6 +819,11 @@ export class Choreography {
     let lumiPucker = 0;
     let lumiSmileEyes = 0.15 * amp + 0.15 * hop;
     let lumiBrow = 0.15 + 0.35 * lumiE * (lumiE > 0 ? 0.6 : 0) + 0.1 * hop;
+
+    // Aplicar micro-evento a Lumi
+    p.jump += microJump;
+    p.smileEyes = clamp(p.smileEyes ?? lumiSmileEyes + microSurprise, 0, 1);
+    p.browRaise = clamp(p.browRaise ?? lumiBrow + microSurprise * 0.5, 0, 1.2);
 
     /* ================================ TOTO ================================ */
     const q = basePerf({ rootYaw: -0.08 });
@@ -836,6 +849,12 @@ export class Choreography {
     let totoPucker = 0;
     let totoSmileEyes = 0.2 * tAmp + 0.2 * hop;
     let totoBrow = 0.2 + 0.35 * totoE;
+
+    // Aplicar micro-evento a Toto
+    q.jump += microJump * 1.1;
+    q.smileEyes = clamp(q.smileEyes ?? totoSmileEyes + microSurprise, 0, 1);
+    q.browRaise = clamp(q.browRaise ?? totoBrow + microSurprise * 0.5, 0, 1.2);
+    q.wings = clamp(q.wings ?? 0.34 + 0.34 * tAmp * hop + 0.2 * tAmp * (0.5 + 0.5 * pulse) + microPulse * 0.3, 0, 1.5);
 
     /* ----------------------------- INTRO ----------------------------- */
     if (sid === 'intro') {
