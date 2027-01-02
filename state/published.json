@@ -1,7 +1,7 @@
 {
   "version": 2,
   "startDate": "2027-01-01",
-  "updatedAt": "2027-01-01T19:17:05.055Z",
+  "updatedAt": "2027-01-02T01:02:49.400Z",
   "episodes": {
     "ep-01-am": {
       "status": "published",
@@ -471,9 +471,9 @@
     },
     "ep-09-am": {
       "status": "failed",
-      "failedAt": "2027-01-01T19:17:05.054Z",
-      "error": "No se pudo renovar el token de YouTube (invalid_grant: Token has been expired or revoked.). El refresh token caducó o fue revocado: si la app OAuth estaba en modo \"Prueba\", los tokens vencen a los 7 días. Publica la app OAuth en \"Producción\" y vuelve a ejecutar scripts/youtube_auth.mjs.",
-      "attempts": 2
+      "failedAt": "2027-01-02T01:02:49.399Z",
+      "error": "Error en la página de miniatura: ReferenceError: t is not defined at So (http://127.0.0.1:43403/assets/thumbnail-DR6kIfqo.js:1:9348)",
+      "attempts": 3
     }
   },
   "pendingEmails": [],
@@ -482,7 +482,7 @@
     "costUsd": 0.064
   },
   "lastRun": {
-    "at": "2027-01-01T19:17:05.055Z",
+    "at": "2027-01-02T01:02:49.399Z",
     "dryRun": false,
     "selected": [
       "ep-09-am"
@@ -492,9 +492,9 @@
         "id": "ep-09-am",
         "status": "failed",
         "videoId": null,
-        "error": "No se pudo renovar el token de YouTube (invalid_grant: Token has been expired or revoked.). El refresh token caducó o fue revocado: si la app OAuth estaba en modo \"Prueba\", los tokens vencen a los 7 días. Publica la app OAuth en \"Producción\" y vuelve a ejecutar scripts/youtube_auth.mjs."
+        "error": "Error en la página de miniatura: ReferenceError: t is not defined at So (http://127.0.0.1:43403/assets/thumbnail-DR6kIfqo.js:1:9348)"
       }
     ],
-    "seconds": 2073.4
+    "seconds": 130
   }
 }
