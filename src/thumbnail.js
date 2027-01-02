@@ -242,30 +242,30 @@ async function boot() {
     seed,
   }).states(poseT);
 
-  // Variar la expresión de la boca según el seed
-  const mouthOpen = 0.35 + 0.3 * Math.sin(seed * 2.1);
-  const mouthSmile = 0.75 + 0.2 * Math.cos(seed * 1.3);
+  // Variar la expresión de la boca según el seed (más exagerada para miniatura)
+  const mouthOpen = 0.55 + 0.35 * Math.sin(seed * 2.1);
+  const mouthSmile = 0.85 + 0.1 * Math.cos(seed * 1.3);
 
   Object.assign(lp, {
-    jump: comp.name === 'jump' ? 0.45 : 0.15,
-    bob: 0.05,
-    squash: -0.03,
-    lean: 0.05 * (comp.flip ? -1 : 1),
-    bodyTurn: 0.1 * (comp.flip ? -1 : 1),
-    headTilt: 0.08 * (comp.flip ? -1 : 1),
-    headNod: -0.03,
-    headTurn: 0.05 * (comp.flip ? -1 : 1),
-    look: { x: 0.05 * (comp.flip ? -1 : 1), y: 0.28 },
+    jump: comp.name === 'jump' ? 0.55 : 0.2,
+    bob: 0.08,
+    squash: -0.04,
+    lean: 0.08 * (comp.flip ? -1 : 1),
+    bodyTurn: 0.14 * (comp.flip ? -1 : 1),
+    headTilt: 0.12 * (comp.flip ? -1 : 1),
+    headNod: -0.04,
+    headTurn: 0.08 * (comp.flip ? -1 : 1),
+    look: { x: 0.08 * (comp.flip ? -1 : 1), y: 0.3 },
     blink: 0,
-    smileEyes: 0.82,
-    browRaise: 0.75,
+    smileEyes: 0.88,
+    browRaise: 0.85,
     showWand: seed % 3 === 0,
-    rootYaw: 0.05 * (comp.flip ? -1 : 1),
+    rootYaw: 0.08 * (comp.flip ? -1 : 1),
     arms: {
-      R: { raise: 1.9 + 0.2 * Math.sin(seed * 1.5), fwd: 0.2, wave: 0.75 + 0.3 * Math.sin(seed * 2), twist: 0.1 * (comp.flip ? -1 : 1) },
-      L: { raise: 1.6 + 0.15 * Math.cos(seed * 1.1), fwd: 0.25, wave: 0.55 + 0.3 * Math.cos(seed * 1.7), twist: -0.1 * (comp.flip ? -1 : 1) },
+      R: { raise: 2.1 + 0.25 * Math.sin(seed * 1.5), fwd: 0.25, wave: 0.85 + 0.35 * Math.sin(seed * 2), twist: 0.15 * (comp.flip ? -1 : 1) },
+      L: { raise: 1.8 + 0.2 * Math.cos(seed * 1.1), fwd: 0.3, wave: 0.65 + 0.35 * Math.cos(seed * 1.7), twist: -0.15 * (comp.flip ? -1 : 1) },
     },
-    mouth: { open: mouthOpen, smile: mouthSmile, width: 1.02, pucker: 0 },
+    mouth: { open: mouthOpen, smile: mouthSmile, width: 1.05, pucker: 0 },
   });
 
   Object.assign(tp, {
@@ -291,7 +291,7 @@ async function boot() {
       R: { raise: 1.85 + 0.15 * Math.cos(seed * 1.2), fwd: 0.25, wave: 0.7 + 0.25 * Math.cos(seed * 2.3), twist: 0 },
       L: { raise: 1.7 + 0.1 * Math.sin(seed * 1.4), fwd: 0.25, wave: 0.6 + 0.25 * Math.sin(seed * 1.9), twist: 0 },
     },
-    mouth: { open: mouthOpen * 0.9, smile: mouthSmile + 0.05, width: 1.01, pucker: 0 },
+    mouth: { open: mouthOpen * 0.95, smile: mouthSmile + 0.08, width: 1.03, pucker: 0 },
   });
 
   // Cámara variada por composición (evita distorsión, FOV controlado)
@@ -352,9 +352,9 @@ async function boot() {
   }
 
   // Elemento temático grande (emoji del tema conectado con la canción)
-  const elementSize = 95 + (seed % 40);
-  const elemX = comp.flip ? 80 : W - 80 - elementSize;
-  const elemY = H - elementSize - 30 - (seed % 30);
+  const elementSize = 120 + (seed % 50);
+  const elemX = comp.flip ? 60 : W - 60 - elementSize;
+  const elemY = H - elementSize - 40 - (seed % 40);
   ctx.save();
   ctx.translate(elemX + elementSize / 2, elemY + elementSize / 2);
   ctx.rotate((seed % 7) * 0.12 - 0.4);
@@ -416,8 +416,10 @@ async function boot() {
   ctx.textBaseline = 'middle';
   ctx.fillText(eyebrow, pillX + 32, pillY + pillH / 2 + 1);
 
-  // Línea grande - TÍTULO LLAMATIVO
-  const bigText = String(thumb.big || data.title || 'LUMI Y TOTO').toUpperCase();
+  // Línea grande - TÍTULO LLAMATIVO (máximo 2 palabras para legibilidad en miniatura)
+  const bigTextRaw = String(thumb.big || data.title || 'LUMI Y TOTO').toUpperCase();
+  const bigWords = bigTextRaw.split(/\s+/).filter(Boolean);
+  const bigText = bigWords.slice(0, 2).join(' ');
   const bigSize = fitFont(ctx, bigText, 800, '"Baloo 2", Fredoka, sans-serif', 1150, 150, 80, 5);
   const bigBase = pillY + pillH + bigSize * 0.88 + 12;
   drawSticker(ctx, bigText, 42, bigBase, {
