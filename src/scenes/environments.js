@@ -301,16 +301,20 @@ function buildGarden({ festive = false } = {}) {
     add(g, cylinder(s * 1.05, s * 1.12, 0.055, i % 2 ? stoneMat : stoneMat2, { seg: 24, cast: false }), [sx, 0.018, sz], [0, i * 0.7, 0], [1, 1, 0.78]);
   });
 
-  // Picket fence + bushes at the back
+  // Picket fence + bushes at the back (filled borders)
   addFence(g, -6.6, -2.4, -4.6, 0, 0.85, 0.55);
   addFence(g, 2.4, 6.6, -4.6, 0, 0.85, 0.55);
+  addFence(g, -7.2, -6.8, -4.4, 0, 0.85, 0.55);
+  addFence(g, 6.8, 7.2, -4.4, 0, 0.85, 0.55);
   addBush(g, -2.9, -4.1, 1.25);
   addBush(g, 2.95, -4.15, 1.3);
   addBush(g, 0.1, -4.8, 1.05, 0x63cf9d, 0x7fdcae);
 
-  // Trees framing the scene
-  addTree(g, -4.15, -3.1, 1.32, festive ? 1 : 0);
+  // Trees framing the scene (filled borders to avoid empty edges)
+  addTree(g, -5.2, -3.1, 1.5, festive ? 1 : 0);
+  addTree(g, -7.1, -4.2, 1.6, festive ? 1 : 0);
   addTree(g, 4.25, -3.55, 1.42, 0);
+  addTree(g, 6.8, -4.2, 1.6, festive ? 1 : 0);
   addTree(g, 1.85, -5.6, 0.9, 1);
   addTree(g, -1.6, -6.0, 0.8, 0);
 
@@ -328,8 +332,10 @@ function buildGarden({ festive = false } = {}) {
   // Flowers (edges & foreground), deterministic
   const flowerCols = [PALETTE.coral, PALETTE.sun, 0xffffff, PALETTE.lavender, 0xff9fbd, 0x7fc8ff, 0xffa45c];
   const spots = [
+    [-5.2, 1.8], [-4.9, 2.6], [-5.6, 0.8], [-6.4, -0.2],
     [-3.5, 1.5], [-2.9, 2.3], [-4.2, 0.5], [-3.9, -1.4], [-3.1, -0.4], [-2.7, -2.2], [-4.9, 1.9],
     [3.4, 1.6], [3.0, 2.4], [4.1, 0.6], [3.8, -1.2], [3.05, -0.45], [2.9, -2.2], [4.9, 1.7],
+    [5.8, 2.0], [6.2, 1.0], [6.9, -0.4],
     [-0.4, 2.9], [0.9, 3.2], [-1.6, 3.4], [2.2, 2.9], [-3.9, 3.1], [4.3, 3.0],
     [-1.2, -3.5], [1.4, -3.6], [-2.2, -3.3], [2.1, -3.4],
   ];

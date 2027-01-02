@@ -16,6 +16,7 @@ export class Lumi {
     this.baseX = -0.78;
     this.baseZ = 0.08;
     this.root.position.set(this.baseX, 0, this.baseZ);
+    this.seed = 123; // semilla para animaciones deterministas propias
 
     // Soft fake contact shadow (in addition to real shadow maps).
     const shadowMat = new THREE.MeshBasicMaterial({
@@ -274,7 +275,11 @@ export class Lumi {
     this.head.rotation.y = s.headTurn ?? 0;
     this.head.position.y = 1.74 + (s.headBob ?? 0);
 
-    // Blinking (1 = closed)
+    // Breathing (subtle chest rise/fall)
+    const breath = Math.sin(t * 3.2 + this.seed * 0.7) * 0.025;
+    this.body.position.y += breath;
+
+    // Blinking (1 = closed) — más natural con pausa variable
     const blink = THREE.MathUtils.clamp(s.blink ?? 0, 0, 1);
     const eyeScale = Math.max(0.075, 1 - blink * 0.93);
     const happySquint = s.smileEyes ?? 0;
@@ -282,8 +287,8 @@ export class Lumi {
       const e = this.eyes[k];
       e.group.scale.y = eyeScale * (1 - 0.18 * happySquint);
       e.group.scale.x = 1 + 0.04 * happySquint;
-      const lx = THREE.MathUtils.clamp((s.look?.x ?? 0) * 0.028, -0.035, 0.035);
-      const ly = THREE.MathUtils.clamp((s.look?.y ?? 0) * 0.018, -0.02, 0.02);
+      const lx = THREE.MathUtils.clamp((s.look?.x ?? 0) * 0.035, -0.045, 0.045);
+      const ly = THREE.MathUtils.clamp((s.look?.y ?? 0) * 0.022, -0.025, 0.025);
       e.gaze.position.set(lx, ly, 0);
     }
     // Eyebrows

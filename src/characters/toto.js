@@ -17,6 +17,7 @@ export class Toto {
     this.baseZ = 0.12;
     this.root.position.set(this.baseX, 0, this.baseZ);
     this.root.scale.setScalar(1.13);
+    this.seed = 456; // semilla para animaciones deterministas propias
 
     const shadowMat = new THREE.MeshBasicMaterial({
       map: blobShadowTexture(),
@@ -225,7 +226,7 @@ export class Toto {
     this.shadow.scale.setScalar(THREE.MathUtils.clamp(1 - jump * 0.11, 0.7, 1.06));
 
     const squash = s.squash ?? 0;
-    this.body.position.y = jump + (s.bob ?? 0);
+    this.body.position.y = jump + (s.bob ?? 0) + Math.sin(t * 3.0 + this.seed * 0.9) * 0.02;
     this.body.scale.set(1 - squash * 0.55, 1 + squash * 0.9, 1 - squash * 0.55);
     this.body.rotation.z = s.lean ?? 0;
     this.body.rotation.x = s.leanX ?? 0;
@@ -247,8 +248,8 @@ export class Toto {
       const e = this.eyes[k];
       e.group.scale.y = eyeScale * (1 - 0.2 * happy);
       e.group.scale.x = 1 + 0.05 * happy;
-      const lx = THREE.MathUtils.clamp((s.look?.x ?? 0) * 0.026, -0.03, 0.03);
-      const ly = THREE.MathUtils.clamp((s.look?.y ?? 0) * 0.017, -0.018, 0.018);
+      const lx = THREE.MathUtils.clamp((s.look?.x ?? 0) * 0.032, -0.04, 0.04);
+      const ly = THREE.MathUtils.clamp((s.look?.y ?? 0) * 0.02, -0.024, 0.024);
       e.gaze.position.set(lx, ly, 0);
     }
     const brow = s.browRaise ?? 0;
