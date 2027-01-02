@@ -29,6 +29,15 @@ function rr(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, rad);
   ctx.closePath();
 }
+function fitFont(ctx, text, weight, family, maxW, start, min, step = 4) {
+  let s = start;
+  for (;;) {
+    ctx.font = `${weight} ${s}px ${family}`;
+    if (s <= min || ctx.measureText(text).width <= maxW) break;
+    s -= step;
+  }
+  return s;
+}
 
 /** Tipo de composición para la miniatura (cada episodio usa una diferente). */
 const COMPOSITIONS = [
